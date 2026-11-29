@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.8.0](https://github.com/reponomics/best-practices-mcp/compare/v0.7.0...v0.8.0) (2026-11-29)
+
+
+### Features
+
+* **criteria:** return criteria and categories in edit-form order ([#39](https://github.com/reponomics/best-practices-mcp/issues/39)) ([e1122dd](https://github.com/reponomics/best-practices-mcp/commit/e1122ddbd381aaeb68c4f44adc4327e823a78e61))
+
+
+### Dependencies
+
+* upgrade uv to 0.13.10 with verified CI downloads ([#42](https://github.com/reponomics/best-practices-mcp/issues/42)) ([29b99e5](https://github.com/reponomics/best-practices-mcp/commit/29b99e5b4dfd9ac0d8aa56fe7d8a9e69c146777d))
+
 ## [0.7.0](https://github.com/reponomics/best-practices-mcp/compare/v0.6.0...v0.7.0) (2026-11-19)
 
 This release separates project status from saved answers, adds Markdown resources for criteria and project assessments, and makes tool inputs and errors easier for MCP clients to handle.
