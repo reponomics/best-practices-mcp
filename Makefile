@@ -33,7 +33,7 @@ export UV_PROJECT_ENVIRONMENT := $(VENV)
 # Evidence must identify this Make executable, including gmake/custom paths.
 export VERIFICATION_MAKE := $(MAKE)
 
-.PHONY: help setup quality typecheck tooling-check ci-environment check test format build run test-contract test-catalog test-protocol test-package catalog catalog-check test-network test-api smoke-live
+.PHONY: help setup quality typecheck license-check ci-environment check test format build run test-contract test-catalog test-protocol test-package catalog catalog-check test-network test-api smoke-live
 
 help: ## Show available development commands (no project environment required)
 	@"$(UV)" run --no-project $(UV_PYTHON_ARG) python scripts/dev_tools.py help
@@ -41,7 +41,7 @@ help: ## Show available development commands (no project environment required)
 setup: ## Sync the locked development group into .venv (Python 3.11 by default)
 	"$(UV)" sync --locked --group dev --no-group audit-tools $(UV_PYTHON_ARG)
 
-quality: tooling-check ## Check formatting, lint and installed dependency consistency
+quality: license-check ## Check formatting, lint and installed dependency consistency
 	"$(PYTHON)" -m ruff format --check src tests scripts
 	"$(PYTHON)" -m ruff check src tests scripts
 	$(PIP) check
@@ -57,8 +57,8 @@ check: quality typecheck ## Run quality checks, type checks and the offline test
 validate: ## Run contributor checks and the coverage floor (OSV scans run in CI)
 	"$(MAKE)" -k lock-check quality typecheck test-coverage catalog-check
 
-tooling-check: ## Verify the uv bootstrap requirement matches its locked audit inventory
-	"$(UV)" run --no-project $(UV_PYTHON_ARG) python scripts/dev_tools.py tooling-check
+license-check: ## Verify the first-party OSV license correction against this checkout
+	"$(UV)" run --no-project $(UV_PYTHON_ARG) python scripts/dev_tools.py license-check
 
 ci-environment: ## Record allowlisted environment facts for CI evidence
 	"$(PYTHON)" scripts/ci_environment.py --output build/verification/environment.json
@@ -154,7 +154,7 @@ check-fresh-package: ## Build/install wheel and sdist in fresh temporary venvs (
 lock: ## Resolve project metadata into the cross-platform development lockfile (network)
 	"$(UV)" lock $(UV_PYTHON_ARG)
 
-lock-check: tooling-check ## Verify the committed lockfile matches project metadata
+lock-check: license-check ## Verify the committed lockfile matches project metadata
 	"$(UV)" lock --check $(UV_PYTHON_ARG)
 
 .PHONY: setup-hooks pre-commit-check

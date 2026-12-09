@@ -6,7 +6,6 @@ import subprocess
 import sys
 import tomllib
 from pathlib import Path
-from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -19,30 +18,10 @@ def show_help(makefile: Path) -> None:
             print(f"  {match[1]:<22} {match[2]}")
 
 
-def check_tooling(root: Path) -> None:
-    """Check uv inventory and the checkout's first-party OSV license evidence."""
-    project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
-    uv = project["tool"]["uv"]
-    requirement = uv["required-version"]
-    if re.fullmatch(r"==[0-9]+\.[0-9]+\.[0-9]+", requirement) is None:
-        raise ValueError("tool.uv.required-version must pin an exact uv release")
-    groups = project["dependency-groups"]
-    if groups["audit-tools"] != [f"uv{requirement}"]:
-        raise ValueError("audit-tools must match tool.uv.required-version")
-    if uv.get("default-groups", ["dev"]) != ["dev"]:
-        raise ValueError("Only the dev group should be installed by default")
-    if any(re.match(r"uv(?:[<>=!~;\[]|$)", entry) for entry in groups["dev"]):
-        raise ValueError("uv belongs in audit-tools, not the installed dev group")
+def check_first_party_license(root: Path) -> None:
+    """Bind the version-independent OSV correction to this MIT-licensed checkout."""
+    project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     lock = tomllib.loads((root / "uv.lock").read_text(encoding="utf-8"))
-    versions = {package["version"] for package in lock["package"] if package["name"] == "uv"}
-    if versions != {requirement.removeprefix("==")}:
-        raise ValueError("uv.lock must contain the required uv release for OSV")
-    check_first_party_license(root, project["project"], lock)
-    print("uv bootstrap requirement and audit inventory agree")
-
-
-def check_first_party_license(root: Path, project: dict[str, Any], lock: dict[str, Any]) -> None:
-    """Bind the version-independent correction to this MIT-licensed local project."""
     if project.get("license") != "MIT":
         raise ValueError("Reassess the first-party OSV override when the project license changes")
     packages = [package for package in lock["package"] if package["name"] == project["name"]]
@@ -78,14 +57,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("help")
-    sub.add_parser("tooling-check")
+    sub.add_parser("license-check")
     artifacts = sub.add_parser("check-dist")
     artifacts.add_argument("--dist", type=Path, required=True)
     args = parser.parse_args()
     if args.command == "help":
         show_help(ROOT / "Makefile")
-    elif args.command == "tooling-check":
-        check_tooling(ROOT)
+    elif args.command == "license-check":
+        check_first_party_license(ROOT)
     else:
         check_distributions(args.dist)
 

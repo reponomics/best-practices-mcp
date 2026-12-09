@@ -44,7 +44,7 @@ release-tools = ["cyclonedx-bom==8.0.1"]
 verification-tools = ["pypi-attestations==0.0.31"]
 
 [tool.uv]
-required-version = "==0.13.10"
+required-version = ">=0.13.7"
 default-groups = ["dev"]
 
 [tool.uv.dependency-groups]

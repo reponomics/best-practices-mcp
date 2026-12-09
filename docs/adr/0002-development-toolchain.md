@@ -1,6 +1,6 @@
 # ADR 0002: One Make interface and a locked uv development environment
 
-Status: Accepted. Date: 2026-11-14. The former Node/npm DOM-test requirements were removed by [ADR 0003](0003-remove-console-script-tool.md).
+Status: Superseded in part by [ADR 0006](0006-simplify-dependency-maintenance.md) for uv version selection and validation. Date: 2026-11-14. The former Node/npm DOM-test requirements were removed by [ADR 0003](0003-remove-console-script-tool.md).
 
 ## Context
 

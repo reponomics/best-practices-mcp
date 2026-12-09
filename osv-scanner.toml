@@ -7,7 +7,7 @@
 name = "best-practices-mcp"
 ecosystem = "PyPI"
 license.override = ["MIT"]
-reason = "First-party local editable package: LICENSE and pyproject.toml declare MIT. Unpublished release candidates have no registry license metadata. make tooling-check verifies this override against the checkout; it does not suppress vulnerability checks."
+reason = "First-party local editable package: LICENSE and pyproject.toml declare MIT. Unpublished release candidates have no registry license metadata. make license-check verifies this override against the checkout; it does not suppress vulnerability checks."
 
 [[PackageOverrides]]
 name = "arrow"

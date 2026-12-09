@@ -11,7 +11,7 @@ The workflow files are in `.github/workflows/`. Each file is the source of truth
 | Compatibility and coverage | Pull requests, pushes to `main` | Runs formatting, lint, type checks, the test suite with coverage, and package installation checks. It runs on Linux, macOS and Windows with the Python versions in the workflow's matrix, which start at the oldest supported version. See [testing](../testing/testing.md). |
 | Coverage upload | When the workflow above calls it | Sends one coverage report to Codecov. |
 | Fuzzing | Pull requests, pushes to `main` | Runs the [fuzz targets](../testing/fuzzing.md) for a fixed time. |
-| PR Requirements | Pull request events | Checks that the title follows Conventional Commits and that the contributor checklist is complete. The title becomes the commit message on `main`, and the release tooling reads it. |
+| PR Requirements | Pull request events | Checks that the title follows Conventional Commits. |
 | OSV dependency scan | Pull requests, pushes to `main`, weekly | Scans the locked dependencies for known vulnerabilities and checks their licenses. See [dependencies](dependencies.md#scanning). |
 | CodeQL | Pull requests, pushes to `main`, weekly | Analyzes the Python code and the workflow files for security weaknesses. |
 | Scorecard supply-chain review | Pushes to `main`, weekly, and when a branch rule changes | Publishes OpenSSF Scorecard results for the repository. |
@@ -29,7 +29,7 @@ The repository ruleset `protect-main` is the source of truth for the rules on `m
 - every job of Compatibility and coverage
 - the coverage upload and the Codecov patch status
 - Fuzzing
-- both PR Requirements jobs
+- the PR requirements job
 - the OSV dependency scan
 - both CodeQL analyses
 
