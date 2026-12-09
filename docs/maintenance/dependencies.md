@@ -1,80 +1,35 @@
 # Dependencies
 
-This document states the policy for third-party packages and describes how the project adds, updates and scans them. GitHub Actions are covered in [CI](ci.md). The BadgeApp material that the repository vendors is covered in [upstream updates](upstream-updates.md).
+Keep runtime dependencies few: a new package should meet a need that the standard library and existing dependencies do not. Choose maintained packages, explain their purpose and license in the PR, and require CI's vulnerability and license checks to pass. License exceptions need review.
 
-## Policy
-
-- The server keeps its runtime dependencies few. A new runtime dependency needs a purpose that the standard library and the existing dependencies do not meet.
-- A dependency must have an upstream project that publishes releases and fixes security problems.
-- The license of a dependency must be on the project's license allowlist. The allowlist holds licenses that are compatible with distributing this project under MIT.
-- A dependency must have no known vulnerability when it is added. The scan in CI enforces this.
-- Every runtime and development dependency is pinned to an exact version in `pyproject.toml`. `uv.lock` records every package that the pins resolve to, with hashes. The build backend is declared as a minimum version, and a release is built with the pinned version of the `dev` group.
-
-## Groups
-
-`pyproject.toml` is the source of truth for names and versions.
-
-| Group | Purpose |
-| --- | --- |
-| `[project].dependencies` | The packages that a user installs with the server |
-| `dev` | Tests, lint, type checks, build and packaging checks |
-| `fuzz` | Atheris, for the [fuzz targets](../testing/fuzzing.md). It installs only on Linux. |
-| `audit-tools` | The exact uv version used by CI and recorded in the lockfile for security scanning. |
-| `release-tools` | The tool that produces the release SBOMs |
-| `verification-tools` | The tool that verifies PyPI attestations |
-
-`make setup` installs the runtime dependencies and the `dev` group into `.venv`. The other groups are installed only by the commands and workflows that need them.
-
-## Adding or changing a dependency
-
-1. Check the package against the policy above. Read its license file if the registry metadata is missing or unclear.
-2. Edit `pyproject.toml` with an exact version.
-3. Run `make lock`, then `make setup`, then `make validate`.
-4. Commit `pyproject.toml` and `uv.lock` together. State the purpose of the dependency and its license in the pull request.
-
-The reviewer reads the lockfile diff. A change can add packages that the pull request does not name.
-
-## Upgrading uv
-
-`[tool.uv].required-version` specifies the minimum supported uv version. It lets contributors and Dependabot use a compatible executable independently of the exact CI version. The `audit-tools` group pins CI's uv version; `uv.lock` records it for scanning. CI installs that exact version through `setup-uv` with `version-file: uv.lock` and `require-checksums: true`.
-
-The SHA-pinned `setup-uv` action supplies archive checksums for Linux, macOS and Windows. The workflows do not maintain separate copies. Before adopting a newer uv version, confirm that the selected action release includes its checksums for all three CI platforms; update the action to a released, SHA-pinned version or wait until it does. Updating the action alone does not change the locked uv version.
-
-1. Update the exact uv pin in `audit-tools` in `pyproject.toml` and install that executable locally.
-2. Run `make lock`, `make setup`, and `make validate`. `make tooling-check` verifies that the audit pin matches the lockfile and satisfies the minimum supported version.
-3. Review the lockfile for unrelated upgrades and commit the manifest and lockfile together. Require the platform matrix and dependency scans to pass before merging.
-
-Raise `required-version` only when the project needs a newer uv feature, and validate that minimum separately. It does not need to change for each CI uv upgrade.
+Direct dependencies are pinned in [pyproject.toml](../../pyproject.toml); [uv.lock](../../uv.lock) records the resolved versions and hashes. The build backend declares a minimum for consumers; releases use the locked development version. `make setup` installs runtime dependencies and the `dev` group into `.venv`. Optional fuzz, release and verification tools stay in their own groups.
 
 ## Updates
 
-Dependabot opens pull requests for new versions each week, for the Python packages and for the GitHub Actions. `.github/dependabot.yml` holds the configuration. It groups minor and patch updates of Python packages into one pull request and opens a separate pull request for each major update. It groups the updates of actions into one pull request. It also opens a pull request when a security advisory affects a dependency.
+The routine process is **Dependabot PR → review the diff and existing CI results → merge**. [Dependabot's configuration](../../.github/dependabot.yml) defines the update schedule and groups for Python packages and GitHub Actions. Check the lockfile diff as well as direct version changes; updates can introduce new transitive packages.
 
-Each update goes through the same checks as any other change.
+For a manual direct dependency change, edit `pyproject.toml`, then run:
+
+```sh
+make lock
+make setup
+make validate
+```
+
+Commit the manifest and lockfile changes together. For a transitive-only update, use `uv lock --upgrade-package PACKAGE`, then `make setup` and `make validate`; a lockfile-only PR is sufficient. A normal `make lock` preserves compatible locked versions rather than upgrading everything.
+
+## uv
+
+Local uv must satisfy `[tool.uv].required-version`. CI installs the exact version pinned in `audit-tools` and recorded in `uv.lock`; that group also makes uv visible to security scans without installing it into the development environment. uv enforces compatibility, and `make lock-check` checks the lockfile.
+
+Update the CI uv pin like any other dependency. The SHA-pinned `setup-uv` action supplies archive checksums; if it does not yet support the new uv release, update the action or defer the uv update. The minimum supported version changes only when compatibility or security requires it, not with every CI pin update.
 
 ## Scanning
 
-The OSV dependency scan workflow runs on every pull request, on every push to `main`, and once a week. It runs two scans against `uv.lock`:
+The [OSV workflow](../../.github/workflows/osv-scanner.yml) checks the committed lockfile for vulnerabilities and allowed licenses on PRs, pushes to `main`, and weekly. A finding or scanner error fails the check. The [release workflow](../../.github/workflows/release.yml) repeats the scans and also scans fresh wheel and source-distribution installations before publication. [SECURITY.md](../../SECURITY.md#dependency-and-code-scanning-findings) covers remediation and suppressions.
 
-- A vulnerability scan against the OSV database.
-- A license check against the allowlist.
+Local scanning is optional: install the workflow's OSV-Scanner version and run `make -k scan-vulnerabilities scan-licenses`.
 
-The scans read the exact versions in the lockfile and resolve nothing else. A finding or a scanner error fails the job, and a pull request cannot merge while the job fails.
+The license allowlist is `OSV_LICENSES` in the [Makefile](../../Makefile), with matching lists in both scan workflows; change them together. [osv-scanner.toml](../../osv-scanner.toml) records version-specific third-party license corrections and the development-only Docutils exception. Recheck their evidence when affected packages change. The first-party correction follows this checkout and is checked by `make license-check`. License corrections and exceptions never suppress vulnerabilities.
 
-The release workflow repeats both scans. It also scans the packages that a fresh installation of the wheel and of the source distribution resolves. A finding or a scanner error stops the publication.
-
-The weekly run can report a vulnerability in a dependency that the project already uses. [SECURITY.md](../../SECURITY.md#dependency-and-code-scanning-findings) states how quickly the project fixes a finding of each severity and how a finding may be suppressed.
-
-To run the scans locally, install OSV-Scanner at the version that the workflow uses and run `make -k scan-vulnerabilities scan-licenses`.
-
-## License allowlist
-
-The allowlist is the `OSV_LICENSES` value in the `Makefile`. The OSV workflow and the release workflow each carry a copy of the same list. Change all three together.
-
-Registry metadata is sometimes missing or does not use a standard license identifier. `osv-scanner.toml` holds a correction for each such package. A correction applies to one exact version and records the evidence for the license. When Dependabot updates the package, the correction no longer applies and the license must be checked again.
-
-`osv-scanner.toml` also holds one exception, for Docutils. It is a development-only dependency of Twine and is not distributed with the server.
-
-Corrections and exceptions affect only the license check. They never hide a vulnerability finding.
-
-The maintainers reassess the allowlist and the corrections from time to time, and when the set of dependencies changes substantially. A license can stay on the allowlist while no current package uses it.
+See [CI](ci.md) for workflow maintenance and [upstream updates](upstream-updates.md) for vendored BadgeApp material.

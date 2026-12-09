@@ -6,7 +6,7 @@ Report bugs and propose improvements through [GitHub Issues](https://github.com/
 
 ## Local development
 
-Install GNU Make. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) satisfying `[tool.uv].required-version` in [pyproject.toml](pyproject.toml); this is the minimum supported version. To reproduce CI exactly, use the uv version recorded in [uv.lock](uv.lock), also declared in `audit-tools`. Python defaults to the version in [.python-version](.python-version), currently 3.11; uv can install it if needed. On Windows, use native Make and uv from PowerShell; CI installs Make with `choco install make --version=4.4.1 --yes`.
+Install GNU Make and [uv](https://docs.astral.sh/uv/getting-started/installation/) satisfying the requirement in [pyproject.toml](pyproject.toml). Python defaults to [.python-version](.python-version); uv can install it if needed. On Windows, use native Make and uv from PowerShell. See the [dependency guide](docs/maintenance/dependencies.md#uv) for CI's uv version.
 
 From the repository root:
 
@@ -56,17 +56,7 @@ For optional Linux fuzzing of document parsing and proposal URLs, see the [fuzzi
 
 ## Dependencies
 
-Dependency changes must use licenses compatible with the project's MIT distribution and intended use, and pass CI's OSV vulnerability and license checks. Include the dependency's purpose and license evidence in the PR. Changes to license exceptions require review.
-
-After editing the dependency declarations:
-
-```sh
-make lock
-make setup
-make validate
-```
-
-Review and commit both the manifest and lockfile changes. [Dependencies](docs/maintenance/dependencies.md) explains the policy, the groups and the scans. OSV runs in CI; installing it locally is optional. See [scanning](docs/maintenance/dependencies.md#scanning) if you want to run it before pushing.
+Follow the [dependency guide](docs/maintenance/dependencies.md) for adding or updating packages. Dependency PRs use the existing CI checks; local OSV installation is optional.
 
 ## Connect a host to a development checkout
 
