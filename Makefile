@@ -57,7 +57,7 @@ check: quality typecheck ## Run quality checks, type checks and the offline test
 validate: ## Run contributor checks and the coverage floor (OSV scans run in CI)
 	"$(MAKE)" -k lock-check quality typecheck test-coverage catalog-check
 
-tooling-check: ## Verify the uv bootstrap requirement matches its locked audit inventory
+tooling-check: ## Verify the locked CI uv pin satisfies the bootstrap minimum
 	"$(UV)" run --no-project $(UV_PYTHON_ARG) python scripts/dev_tools.py tooling-check
 
 ci-environment: ## Record allowlisted environment facts for CI evidence

@@ -6,7 +6,7 @@ Report bugs and propose improvements through [GitHub Issues](https://github.com/
 
 ## Local development
 
-Install GNU Make. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) at the version specified by `[tool.uv].required-version` in [pyproject.toml](pyproject.toml). Python defaults to the version in [.python-version](.python-version), currently 3.11; uv can install it if needed. On Windows, use native Make and uv from PowerShell; CI installs Make with `choco install make --version=4.4.1 --yes`.
+Install GNU Make. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) satisfying `[tool.uv].required-version` in [pyproject.toml](pyproject.toml); this is the minimum supported version. To reproduce CI exactly, use the uv version recorded in [uv.lock](uv.lock), also declared in `audit-tools`. Python defaults to the version in [.python-version](.python-version), currently 3.11; uv can install it if needed. On Windows, use native Make and uv from PowerShell; CI installs Make with `choco install make --version=4.4.1 --yes`.
 
 From the repository root:
 

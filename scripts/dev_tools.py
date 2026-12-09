@@ -23,22 +23,31 @@ def check_tooling(root: Path) -> None:
     """Check uv inventory and the checkout's first-party OSV license evidence."""
     project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
     uv = project["tool"]["uv"]
-    requirement = uv["required-version"]
-    if re.fullmatch(r"==[0-9]+\.[0-9]+\.[0-9]+", requirement) is None:
-        raise ValueError("tool.uv.required-version must pin an exact uv release")
     groups = project["dependency-groups"]
-    if groups["audit-tools"] != [f"uv{requirement}"]:
-        raise ValueError("audit-tools must match tool.uv.required-version")
     if uv.get("default-groups", ["dev"]) != ["dev"]:
         raise ValueError("Only the dev group should be installed by default")
     if any(re.match(r"uv(?:[<>=!~;\[]|$)", entry) for entry in groups["dev"]):
         raise ValueError("uv belongs in audit-tools, not the installed dev group")
     lock = tomllib.loads((root / "uv.lock").read_text(encoding="utf-8"))
-    versions = {package["version"] for package in lock["package"] if package["name"] == "uv"}
-    if versions != {requirement.removeprefix("==")}:
-        raise ValueError("uv.lock must contain the required uv release for OSV")
+    check_uv_inventory(uv["required-version"], groups["audit-tools"], lock)
     check_first_party_license(root, project["project"], lock)
     print("uv bootstrap requirement and audit inventory agree")
+
+
+def check_uv_inventory(requirement: str, audit_tools: list[str], lock: dict[str, Any]) -> None:
+    """Keep the CI pin audited while allowing compatible local and updater executables."""
+    minimum = re.fullmatch(r">=([0-9]+)\.([0-9]+)\.([0-9]+)", requirement)
+    if minimum is None:
+        raise ValueError("tool.uv.required-version must declare a minimum uv release (>=X.Y.Z)")
+    pin = re.fullmatch(r"uv==([0-9]+\.[0-9]+\.[0-9]+)", " ".join(audit_tools))
+    if pin is None:
+        raise ValueError("audit-tools must contain one exact uv release")
+    version = pin.group(1)
+    if tuple(map(int, version.split("."))) < tuple(map(int, minimum.groups())):
+        raise ValueError("The audit-tools uv pin must satisfy tool.uv.required-version")
+    versions = {package["version"] for package in lock["package"] if package["name"] == "uv"}
+    if versions != {version}:
+        raise ValueError("uv.lock must match the audit-tools uv pin used by CI and OSV")
 
 
 def check_first_party_license(root: Path, project: dict[str, Any], lock: dict[str, Any]) -> None:

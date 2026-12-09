@@ -76,11 +76,11 @@ def inventory(tmp_path):
     (tmp_path / "pyproject.toml").write_text(
         '[project]\nname = "best-practices-mcp"\nversion = "0.2.0-beta.1"\nlicense = "MIT"\n'
         '[dependency-groups]\ndev = ["pytest==9.2.0"]\n'
-        'audit-tools = ["uv==0.13.7"]\n'
-        '[tool.uv]\nrequired-version = "==0.13.7"\ndefault-groups = ["dev"]\n'
+        'audit-tools = ["uv==0.13.10"]\n'
+        '[tool.uv]\nrequired-version = ">=0.13.7"\ndefault-groups = ["dev"]\n'
     )
     (tmp_path / "uv.lock").write_text(
-        '[[package]]\nname = "uv"\nversion = "0.13.7"\n'
+        '[[package]]\nname = "uv"\nversion = "0.13.10"\n'
         '[[package]]\nname = "best-practices-mcp"\nversion = "0.2.0b1"\n'
         'source = { editable = "." }\n'
     )
@@ -108,19 +108,41 @@ def test_consistent_inventory(inventory, capsys):
     assert "agree" in capsys.readouterr().out
 
 
+@pytest.mark.parametrize("minimum", ["0.13.7", "0.13.10"])
+def test_uv_pin_can_equal_or_exceed_bootstrap_minimum(inventory, minimum):
+    project = inventory / "pyproject.toml"
+    project.write_text(project.read_text().replace(">=0.13.7", f">={minimum}"))
+    TOOLS.check_tooling(inventory)
+
+
+def test_uv_pin_below_minimum_is_rejected_even_when_lock_matches(inventory):
+    project = inventory / "pyproject.toml"
+    project.write_text(project.read_text().replace(">=0.13.7", ">=0.13.11"))
+    with pytest.raises(ValueError, match="must satisfy"):
+        TOOLS.check_tooling(inventory)
+
+
+@pytest.mark.parametrize("pin", ["uv>=0.13.10", "uv==0.13.10.*", "uv==0.13.10; python_version>'3'"])
+def test_audit_inventory_requires_unconditional_exact_pin(inventory, pin):
+    project = inventory / "pyproject.toml"
+    project.write_text(project.read_text().replace("uv==0.13.10", pin))
+    with pytest.raises(ValueError, match="one exact"):
+        TOOLS.check_tooling(inventory)
+
+
 @pytest.mark.parametrize(
     ("filename", "before", "after", "error"),
     [
-        ("pyproject.toml", 'required-version = "==', 'required-version = ">=', "exact"),
-        ("pyproject.toml", 'audit-tools = ["uv==0.13.7"]', "audit-tools = []", "match"),
+        ("pyproject.toml", 'required-version = ">=', 'required-version = "==', "minimum"),
+        ("pyproject.toml", 'audit-tools = ["uv==0.13.10"]', "audit-tools = []", "exact"),
         (
             "pyproject.toml",
             'default-groups = ["dev"]',
             'default-groups = ["audit-tools"]',
             "default",
         ),
-        ("pyproject.toml", 'dev = ["pytest==9.2.0"]', 'dev = ["uv==0.13.7"]', "belongs"),
-        ("uv.lock", 'version = "0.13.7"', 'version = "0.13.6"', "uv.lock"),
+        ("pyproject.toml", 'dev = ["pytest==9.2.0"]', 'dev = ["uv==0.13.10"]', "belongs"),
+        ("uv.lock", 'version = "0.13.10"', 'version = "0.13.6"', "uv.lock"),
         ("uv.lock", 'name = "uv"', 'name = "another"', "uv.lock"),
     ],
 )

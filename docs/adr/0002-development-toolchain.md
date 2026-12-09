@@ -1,6 +1,6 @@
 # ADR 0002: One Make interface and a locked uv development environment
 
-Status: Accepted. Date: 2026-11-14. The former Node/npm DOM-test requirements were removed by [ADR 0003](0003-remove-console-script-tool.md).
+Status: Accepted. Date: 2026-11-14. Amended: 2026-12-08 (uv compatibility and bootstrap). The former Node/npm DOM-test requirements were removed by [ADR 0003](0003-remove-console-script-tool.md).
 
 ## Context
 
@@ -10,13 +10,17 @@ Contributors need a straightforward workflow on Linux, macOS and native Windows,
 
 Keep GNU Make as the canonical task interface. Most recipes already invoke Python; centralize platform-specific executable paths and environment exports, quote paths, and move the small shell-dependent help, executable-resolution and distribution-globbing operations into a standard-library Python helper. Help continues to come from Makefile annotations. Windows uses native GNU Make with `cmd.exe` recipes, launched from PowerShell; it does not require Git Bash or WSL. CI exercises the same Make targets on all three operating systems, with environment paths containing spaces.
 
-Use `.venv` by default so Make and direct uv project commands share an environment without contributor-specific configuration. Retain the `VENV` override for CI and custom environments. Use an independently installed, exactly pinned uv to create and synchronize the standard `.venv` directory from `uv.lock`. `.python-version` selects Python 3.11, the minimum supported minor version; CI also tests 3.12. The package's Python compatibility declaration remains separate from this development preference. Install development tools from a `dev` dependency group rather than publishing them as a package extra.
+Use `.venv` by default so Make and direct uv project commands share an environment without contributor-specific configuration. Retain the `VENV` override for CI and custom environments. Use an independently installed uv satisfying the project's minimum requirement to create and synchronize the standard `.venv` directory from `uv.lock`; CI uses the exact uv version recorded in that lockfile. `.python-version` selects Python 3.11, the minimum supported minor version; CI also tests 3.12. The package's Python compatibility declaration remains separate from this development preference. Install development tools from a `dev` dependency group rather than publishing them as a package extra.
 
-Declare uv's executable requirement in `[tool.uv].required-version`, which uv enforces and `setup-uv` reads in CI. Remove `.tool-versions`; no asdf integration is needed. Include the matching uv distribution in a non-default `audit-tools` dependency group so OSV sees its version in `uv.lock` without installing a second uv into the environment. A consistency check rejects disagreement between the executable requirement, audit group and lock. Updating uv requires updating both declarations, regenerating the lock, and updating the external executable.
+Declare uv's minimum executable requirement in `[tool.uv].required-version`, which uv enforces. Keep `.tool-versions` removed; no asdf integration is needed. Pin CI's uv distribution in a non-default `audit-tools` dependency group so OSV sees its version in `uv.lock` without installing a second uv into the environment. CI's SHA-pinned `setup-uv` action reads `version-file: uv.lock` and verifies its bundled archive checksums with `require-checksums: true`. A consistency check verifies that the audit pin matches the lock and satisfies the minimum. Updating CI's uv requires changing the audit pin, regenerating the lock, and selecting an action release that includes the needed checksums. The minimum changes only when project features require it.
 
 OSV scans the committed Python lock without implicit resolution. This covers the recorded package versions, including uv; it does not attest to every locally installed executable or inventory the whole operating-system toolchain. Fresh wheel/sdist checks continue using pip in clean environments, exercising consumer installation independently of the development lock. Server users need neither Make nor uv.
 
 Make is part of the release toolchain: it orchestrates builds through Python's `build` frontend and the setuptools backend, but consumers do not need Make to build or install the package. CI environment evidence and release candidate evidence record the invoked GNU Make version, including when a custom executable is used. Windows installation remains pinned to 4.4.1; Linux and macOS use their platform-provided Make. GNU Make is outside the current OSV scan scope. Version recording provides traceability, not vulnerability coverage; adding that coverage would require a suitable system-package or toolchain inventory rather than a Python dependency entry.
+
+## December 2026 amendment
+
+The original decision required every uv executable to match CI's exact pin. Hosted Dependabot supplied an older compatible uv and could not update dependencies under that restriction. The amendment separates compatibility from CI reproducibility and uses the existing lockfile as the bootstrap source. Manual archive checksums introduced during a release-timing gap were retired once `setup-uv` bundled them for every CI platform; future routine upgrades wait for action support rather than duplicating those hashes.
 
 ## Alternatives considered
 
