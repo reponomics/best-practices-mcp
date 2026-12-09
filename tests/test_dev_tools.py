@@ -75,12 +75,8 @@ def test_make_selects_one_project_environment_for_uv_and_python(tmp_path, overri
 def inventory(tmp_path):
     (tmp_path / "pyproject.toml").write_text(
         '[project]\nname = "best-practices-mcp"\nversion = "0.2.0-beta.1"\nlicense = "MIT"\n'
-        '[dependency-groups]\ndev = ["pytest==9.2.0"]\n'
-        'audit-tools = ["uv==0.13.10"]\n'
-        '[tool.uv]\nrequired-version = ">=0.13.7"\ndefault-groups = ["dev"]\n'
     )
     (tmp_path / "uv.lock").write_text(
-        '[[package]]\nname = "uv"\nversion = "0.13.10"\n'
         '[[package]]\nname = "best-practices-mcp"\nversion = "0.2.0b1"\n'
         'source = { editable = "." }\n'
     )
@@ -103,54 +99,8 @@ def test_help_uses_target_annotations(tmp_path, capsys):
     assert lines[1].endswith("Check everything")
 
 
-def test_consistent_inventory(inventory, capsys):
-    TOOLS.check_tooling(inventory)
-    assert "agree" in capsys.readouterr().out
-
-
-@pytest.mark.parametrize("minimum", ["0.13.7", "0.13.10"])
-def test_uv_pin_can_equal_or_exceed_bootstrap_minimum(inventory, minimum):
-    project = inventory / "pyproject.toml"
-    project.write_text(project.read_text().replace(">=0.13.7", f">={minimum}"))
-    TOOLS.check_tooling(inventory)
-
-
-def test_uv_pin_below_minimum_is_rejected_even_when_lock_matches(inventory):
-    project = inventory / "pyproject.toml"
-    project.write_text(project.read_text().replace(">=0.13.7", ">=0.13.11"))
-    with pytest.raises(ValueError, match="must satisfy"):
-        TOOLS.check_tooling(inventory)
-
-
-@pytest.mark.parametrize("pin", ["uv>=0.13.10", "uv==0.13.10.*", "uv==0.13.10; python_version>'3'"])
-def test_audit_inventory_requires_unconditional_exact_pin(inventory, pin):
-    project = inventory / "pyproject.toml"
-    project.write_text(project.read_text().replace("uv==0.13.10", pin))
-    with pytest.raises(ValueError, match="one exact"):
-        TOOLS.check_tooling(inventory)
-
-
-@pytest.mark.parametrize(
-    ("filename", "before", "after", "error"),
-    [
-        ("pyproject.toml", 'required-version = ">=', 'required-version = "==', "minimum"),
-        ("pyproject.toml", 'audit-tools = ["uv==0.13.10"]', "audit-tools = []", "exact"),
-        (
-            "pyproject.toml",
-            'default-groups = ["dev"]',
-            'default-groups = ["audit-tools"]',
-            "default",
-        ),
-        ("pyproject.toml", 'dev = ["pytest==9.2.0"]', 'dev = ["uv==0.13.10"]', "belongs"),
-        ("uv.lock", 'version = "0.13.10"', 'version = "0.13.6"', "uv.lock"),
-        ("uv.lock", 'name = "uv"', 'name = "another"', "uv.lock"),
-    ],
-)
-def test_inventory_rejects_drift(inventory, filename, before, after, error):
-    path = inventory / filename
-    path.write_text(path.read_text().replace(before, after))
-    with pytest.raises(ValueError, match=error):
-        TOOLS.check_tooling(inventory)
+def test_first_party_license_matches_checkout(inventory):
+    TOOLS.check_first_party_license(inventory)
 
 
 @pytest.mark.parametrize(
@@ -174,7 +124,7 @@ def test_first_party_license_rejects_metadata_drift(inventory, filename, before,
     path = inventory / filename
     path.write_text(path.read_text().replace(before, after))
     with pytest.raises(ValueError, match=error):
-        TOOLS.check_tooling(inventory)
+        TOOLS.check_first_party_license(inventory)
 
 
 @pytest.mark.parametrize(
@@ -192,7 +142,7 @@ def test_first_party_override_cannot_suppress_or_filter_candidates(inventory, se
     policy = inventory / "osv-scanner.toml"
     policy.write_text(policy.read_text() + setting + "\n")
     with pytest.raises(ValueError, match="without filters or ignores"):
-        TOOLS.check_tooling(inventory)
+        TOOLS.check_first_party_license(inventory)
 
 
 def test_first_party_license_allows_next_unpublished_version_without_policy_edit(inventory):
@@ -202,7 +152,7 @@ def test_first_party_license_allows_next_unpublished_version_without_policy_edit
     ):
         path = inventory / filename
         path.write_text(path.read_text().replace(before, after))
-    TOOLS.check_tooling(inventory)
+    TOOLS.check_first_party_license(inventory)
 
 
 @pytest.mark.parametrize("filename", ["uv.lock", "osv-scanner.toml"])
@@ -211,7 +161,7 @@ def test_first_party_identity_must_be_unique(inventory, filename):
     content = path.read_text()
     path.write_text(content + content)
     with pytest.raises(ValueError, match="unique|one first-party"):
-        TOOLS.check_tooling(inventory)
+        TOOLS.check_first_party_license(inventory)
 
 
 def test_distribution_paths_preserve_spaces(tmp_path, monkeypatch):

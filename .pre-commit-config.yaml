@@ -14,7 +14,7 @@ repos:
         pass_filenames: false
         files: ^((src|tests|scripts)/.*\.py$|pyproject\.toml$|uv\.lock$|Makefile$|\.pre-commit-config\.yaml$)
       - id: lock-check
-        name: Check Python lock and bootstrap inventory
+        name: Check Python lock and first-party license evidence
         entry: make lock-check
         language: system
         pass_filenames: false
