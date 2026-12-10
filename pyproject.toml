@@ -40,7 +40,7 @@ dev = [
 fuzz = ["atheris==3.1.0"]
 
 audit-tools = ["uv==0.13.10"]
-release-tools = ["cyclonedx-bom==8.0.1"]
+release-tools = ["cyclonedx-bom==9.0.2"]
 verification-tools = ["pypi-attestations==0.0.31"]
 
 [tool.uv]
