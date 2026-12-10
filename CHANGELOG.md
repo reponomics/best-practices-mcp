@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.8.1](https://github.com/reponomics/best-practices-mcp/compare/v0.8.0...v0.8.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **deps:** update filelock to 4.3.3 for security fixes ([#44](https://github.com/reponomics/best-practices-mcp/issues/44)) ([9d42ca9](https://github.com/reponomics/best-practices-mcp/commit/9d42ca999802b88427b58febef4b99fb20395471))
+
+
+### Dependencies
+
+* bump cyclonedx-bom from 8.0.1 to 9.0.2 ([#48](https://github.com/reponomics/best-practices-mcp/issues/48)) ([28d7969](https://github.com/reponomics/best-practices-mcp/commit/28d7969c39f682c8c1eddafb514929cb534e7c0a))
+
 ## [0.8.0](https://github.com/reponomics/best-practices-mcp/compare/v0.7.0...v0.8.0) (2026-11-29)
 
 
