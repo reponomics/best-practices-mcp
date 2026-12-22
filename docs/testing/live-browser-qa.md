@@ -37,7 +37,7 @@ The script makes about fifteen paced public GETs, stores one empty draft in a te
 | Proposal URLs A and B | `build_draft` returns the supplied fields unchanged. For each URL every supplied field is `encoded`, the decoded query equals the document exactly (including the spaces, the empty value and role F's matching values), and `overrides` holds only the requested names, so role B's justification is not added. URL B adds role A's status to the overrides and nothing else. |
 | Chooser and override-all | A document with one field from another level, sent with `section: "choose_section"` and `{"mode":"all"}`, produces `/choose/edit` with `overrides=*`, and the other level's field is reported with its level. |
 | Unknown reset | For a saved status with a justification and one without: `?` proposals with named overrides, with `all`, and with no override each produce a URL that keeps the status and carry `unknown_status_reset_unsupported`. `validate_draft` returns the same warning, skips the unknown statuses and reports no findings. An ordinary override of the same fields is generated as a control. |
-| Resources | `resources/list` holds the criteria documents and the repository-file guide, and no project document while no draft is stored. The three templates are listed. The level, category, criterion and guide documents are readable. The project document shows, for every criterion of the level, the status `get_project_answers` returned; the category document holds that category only. Two invalid URIs are refused. After `update_draft` creates a draft, the project's six level documents are listed. |
+| Resources | `resources/list` holds the criteria documents, and no project document while no draft is stored. The three templates are listed. The level, category and criterion documents are readable. The project document shows, for every criterion of the level, the status `get_project_answers` returned; the category document holds that category only. Two invalid URIs are refused. After `update_draft` creates a draft, the project's six level documents are listed. |
 
 The script does not cover `find_project` or the badge SVG, which `make smoke-live` and `make smoke-badges` exercise, or stored-draft and reconnect behavior, which [Inspector qualification](inspector-qa.md) covers. The resource list-change notification is checked by the automated tests.
 
@@ -62,14 +62,6 @@ The script checks resources at the protocol level. Whether a host offers them to
 1. Type `@` and select a listed criteria document, for example `criteria://silver/security`. Confirm that its Markdown is attached.
 2. Ask for an `update_draft` call for a project, then confirm that `project://<project_id>/<level>` appears in the picker and attaches with the saved answers.
 3. Mention a template URI that is not listed, such as `criteria://silver/dco`. In a maintainer's check with Claude Code desktop in November 2026, such a mention arrived without content and without an error, and the model could still read the URI with its resource-reading tool. Record a change in that behavior, because the server instructions describe it.
-
-## 4. Repository file (optional)
-
-This case is not required for release and has not yet been exercised. It checks the claims in the `guide://repository-file` resource, using a repository the tester controls and its registered BadgeApp project.
-
-1. Choose one criterion that is unanswered (`?`) and one with a saved status. Commit and push a `.bestpractices.json` at the repository root that gives the first a status and justification, and gives the second a status different from the saved one.
-2. Open the section's edit page with `?reanalyze` appended. Record whether the unanswered criterion is filled from the file and whether the saved answer is kept and marked as differing.
-3. Leave without saving, then remove the file from the repository. Update the guide if the observed behavior differs from it.
 
 ## Completion
 

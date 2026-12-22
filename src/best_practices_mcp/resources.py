@@ -11,8 +11,6 @@ in a picker:
     project://{project_id}/{level}            saved answers beside each criterion (template;
                                               listed for projects with a stored draft)
     project://{project_id}/{level}/{category} the same for one category (template)
-    guide://repository-file                   how BadgeApp uses a repository's
-                                              .bestpractices.json, kept out of the instructions
 
 Claude Code attaches an @-mentioned resource only when it is listed, so the level documents
 of projects with a stored draft are added to the list; a project ID cannot be enumerated
@@ -29,7 +27,6 @@ import html
 import json
 import re
 from functools import partial
-from importlib.resources import files
 from typing import Any
 
 from mcp.server import MCPServer
@@ -317,10 +314,6 @@ def _criterion_resource(level: str, criterion_id: str) -> str:
         raise _failure(error) from None
 
 
-def repository_file_guide() -> str:
-    return files("best_practices_mcp").joinpath("data/repository-file.md").read_text("utf-8")
-
-
 def _add(
     server: MCPServer, uri: str, read: Any, *, name: str, title: str, description: str
 ) -> None:
@@ -336,17 +329,6 @@ def register_resources(server: MCPServer) -> None:
         name="levels",
         title="Badge levels and categories",
         description="The six badge levels with their criterion counts and categories.",
-    )
-    _add(
-        server,
-        "guide://repository-file",
-        repository_file_guide,
-        name="repository-file",
-        title="Repository .bestpractices.json file",
-        description=(
-            "How BadgeApp uses a .bestpractices.json committed to a project's repository, and "
-            "how that file relates to this server's drafts."
-        ),
     )
     for level in catalog_levels():
         summary = level_summary(level)

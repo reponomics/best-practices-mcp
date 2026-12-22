@@ -195,13 +195,11 @@ A person can attach these with `@` in a host that lists resources; a model can r
 | `criteria://levels`, `criteria://{level}`, `criteria://{level}/{category}` | Criteria as Markdown | `get_criteria` |
 | `criteria://{level}/{criterion_id}` | One criterion in full | `get_criteria` with `criterion_ids` |
 | `project://{project_id}/{level}`, `…/{category}` | Each criterion beside the project's saved answer | `get_criteria` and `get_project_answers` together |
-| `guide://repository-file` | How BadgeApp uses a repository `.bestpractices.json` | No tool; explanation only |
 
 Level documents for a project are listed only when that project has a stored draft. The other project and criterion URIs are templates.
 
 ## What no tool does
 
 - Save to BadgeApp. The proposal URL is the only handoff, and a person completes it.
-- Read, write or send a repository's `.bestpractices.json`.
 - Compute a percentage or decide whether a badge is held.
 - Judge whether an answer is true.

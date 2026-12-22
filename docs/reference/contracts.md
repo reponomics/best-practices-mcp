@@ -66,13 +66,12 @@ Every resource is a Markdown document with the media type `text/markdown`. The r
 | `criteria://{level}/{criterion_id}` | One criterion in full | No. It is a template. |
 | `project://{project_id}/{level}` | Each criterion of a level beside the status and justification that the project has saved | It is a template. It is also listed for a project that has a stored draft. |
 | `project://{project_id}/{level}/{category}` | The same for one category | No. It is a template. |
-| `guide://repository-file` | How BadgeApp uses a `.bestpractices.json` file in a repository | Yes |
 
 - `{level}` is one of the six level names.
 - `{category}` is the category name in lower case with each space replaced by a hyphen. "Change Control" becomes `change-control`.
 - A listed resource appears in `resources/list`. A template appears in `resources/templates/list`, and a client reads it by building the URI.
 - When `update_draft` stores the first draft of a project, the server adds that project's level documents to the list and announces that the list changed.
-- A `project://` resource reads the project record from BadgeApp. The criteria resources and the guide use no network.
+- A `project://` resource reads the project record from BadgeApp. The criteria resources use no network.
 - The criteria and project documents present categories and criteria in the order of BadgeApp's edit form.
 - In a document, upstream HTML is converted to Markdown. The tools return the upstream text unchanged.
 

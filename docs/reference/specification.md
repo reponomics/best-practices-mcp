@@ -21,11 +21,11 @@ Project-specific calls take a numeric `project_id`; there is no session-wide sel
 
 ## Resources
 
-Criteria and saved project answers are also available as Markdown resources. [Contracts](contracts.md#resources) lists their URIs. The `guide://repository-file` resource explains BadgeApp's repository-file import procedure.
+Criteria and saved project answers are also available as Markdown resources. [Contracts](contracts.md#resources) lists their URIs.
 
 ## Drafts
 
-A draft is a flat JSON object in BadgeApp's `.bestpractices.json` format:
+A draft is a flat JSON object:
 
 - `<criterion_id>_status`: `Met`, `Unmet`, `N/A` or `?`.
 - `<criterion_id>_justification`: text.

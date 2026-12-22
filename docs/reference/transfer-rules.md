@@ -61,7 +61,3 @@ The server returns one URL and its length in bytes. It does not shorten or split
 ## Resetting an answer to unknown
 
 A proposal of `?` does not reset a saved answer on BadgeApp, with or without an override. Upstream documentation suggests that it should. The server still puts the value in the URL. Both `prepare_update_url` and `validate_draft` return the warning `unknown_status_reset_unsupported`, which names the affected fields. [ADR 0005](../adr/0005-proposal-intent-and-compatibility-warnings.md) records the observations.
-
-## The repository file
-
-BadgeApp can also read answers from a `.bestpractices.json` file in the project's repository. Drafts use the same format. The server has no tool that reads, writes or sends that file. The [guide](../../src/best_practices_mcp/data/repository-file.md) that the server publishes as `guide://repository-file` explains how BadgeApp uses the file.
