@@ -11,7 +11,7 @@ Examples use synthetic data and abbreviated results.
 | "What has it answered for silver?" "What's left?" "Did my change save?" | `get_project_answers` | The only read of per-criterion answers. Always for one level. |
 | "What does this criterion require?" "What is in the Security category?" | `get_criteria` | Offline catalog; says nothing about any project. |
 | "Record this answer." | `update_draft` | The only tool that writes, and only to the local draft. |
-| "Is my draft acceptable?" | `validate_draft` | Mechanical rules only; never judges whether an answer is true. |
+| "Are my draft's statuses and justifications valid?" | `validate_draft` | Checks status values and required justifications or URLs. |
 | "Give me something to review and save." | `prepare_update_url` | The only way answers reach BadgeApp, through a person in a browser. |
 | "Add the badge to my README." | `get_project_badge_svg` | Image and embed snippet; carries no status data. |
 
@@ -80,7 +80,7 @@ Not shown: `query`, `page`, `pagination_complete`, `observation`. The tool retur
 }
 ```
 
-Not shown: the other four `levels` entries and `observation`. Every value is copied from the project record. The server does not decide whether a badge is held; it reports the percentage and both timestamps.
+Not shown: the other four `levels` entries and `observation`. Every value is copied from the project record.
 
 ### List what is left at a level
 
@@ -197,9 +197,3 @@ A person can attach these with `@` in a host that lists resources; a model can r
 | `project://{project_id}/{level}`, `…/{category}` | Each criterion beside the project's saved answer | `get_criteria` and `get_project_answers` together |
 
 Level documents for a project are listed only when that project has a stored draft. The other project and criterion URIs are templates.
-
-## What no tool does
-
-- Save to BadgeApp. The proposal URL is the only handoff, and a person completes it.
-- Compute a percentage or decide whether a badge is held.
-- Judge whether an answer is true.

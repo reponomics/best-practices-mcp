@@ -91,8 +91,7 @@ DOCUMENT_TOOLS = {
         "required justifications or URLs. Offline. Pass an explicit draft and section to "
         "validate without a project ID or registration. When draft is omitted, project_id "
         "is required to read the stored draft. A supplied project_id checks document ID "
-        "consistency. Only answers present in the draft are checked, and the check does not "
-        "judge whether an answer is true."
+        "consistency. Only answers present in the draft are checked."
     ),
     "prepare_update_url": (
         "Build a BadgeApp edit-page URL that pre-fills the draft's answers for a person to "
