@@ -4,6 +4,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 14
+      include: ['uv']
     commit-message:
       prefix: deps
     groups:
