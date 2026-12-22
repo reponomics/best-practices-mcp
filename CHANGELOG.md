@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Features
+
+* Validate an explicit draft and badge section without a project ID or BadgeApp registration. The result reports no project association; embedded provenance never selects storage or a website target. Stored-draft validation and proposal URLs continue to require an explicit project ID, and existing associated validation calls retain their result shape and identity checks.
+
 ## [0.8.0](https://github.com/reponomics/best-practices-mcp/compare/v0.7.0...v0.8.0) (2026-11-29)
 
 

@@ -53,11 +53,27 @@ def test_schemas_and_examples(tool: str) -> None:
         "prepare_update_url",
     ],
 )
-@pytest.mark.parametrize("project_id", [True, False, 0, -1, 1.5, "12a", "-3", " 3", "", None])
+@pytest.mark.parametrize("project_id", [True, False, 0, -1, 1.5, "12a", "-3", " 3", ""])
 def test_project_id_must_identify_a_positive_integer(tool: str, project_id: object) -> None:
     arguments = EXAMPLES[tool]["input"] | {"project_id": project_id}
     with pytest.raises(ValidationError):
         validate_input(tool, arguments)
+
+
+@pytest.mark.parametrize(
+    "tool",
+    [
+        "read_draft",
+        "get_project_status",
+        "get_project_answers",
+        "get_project_badge_svg",
+        "update_draft",
+        "prepare_update_url",
+    ],
+)
+def test_required_project_id_cannot_be_null(tool: str) -> None:
+    with pytest.raises(ValidationError):
+        validate_input(tool, EXAMPLES[tool]["input"] | {"project_id": None})
 
 
 @pytest.mark.parametrize("project_id", [123, 123.0, "123", "0123"])

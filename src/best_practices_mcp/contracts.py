@@ -16,7 +16,7 @@ INPUT_MODELS: dict[str, type[models.Model]] = {
     "build_draft": models.BuildDraftInput,
     "read_draft": models.ProjectInput,
     "update_draft": models.UpdateDraftInput,
-    "validate_draft": models.DraftSourceInput,
+    "validate_draft": models.ValidateDraftInput,
     "prepare_update_url": models.PrepareURLInput,
 }
 OUTPUT_MODELS: dict[str, type[models.Model]] = {

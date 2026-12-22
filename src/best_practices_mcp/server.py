@@ -88,9 +88,11 @@ DOCUMENT_TOOLS = {
     "validate_draft": (
         "Check a draft against the criteria rules of one badge level, or of every applicable "
         "level with section choose_section: status values, whether N/A is allowed, and "
-        "required justifications or URLs. Offline. Reads the stored draft unless draft is "
-        "given. Only answers present in the draft are checked, and the check does not judge "
-        "whether an answer is true."
+        "required justifications or URLs. Offline. Pass an explicit draft and section to "
+        "validate without a project ID or registration. When draft is omitted, project_id "
+        "is required to read the stored draft. A supplied project_id checks document ID "
+        "consistency. Only answers present in the draft are checked, and the check does not "
+        "judge whether an answer is true."
     ),
     "prepare_update_url": (
         "Build a BadgeApp edit-page URL that pre-fills the draft's answers for a person to "
@@ -242,10 +244,11 @@ class BestPracticesServer(MCPServer[BadgeAppClient]):
             values["draft"] = stored["draft"]
             source = {"kind": "stored", "location": stored["location"]}
         values["draft"] = normalize_draft(values["draft"])
-        check_identity(values["project_id"], values["draft"])
         if name == "validate_draft":
+            values.setdefault("project_id", None)
             result = validate_draft(**values)
         else:
+            check_identity(values["project_id"], values["draft"])
             result = await self._artifact_payload(values, context)
         result["draft_source"] = source
         if source["kind"] == "stored":
@@ -302,9 +305,15 @@ def create_server(
             '"<criterion_id>_justification", free text (some criteria require a URL in it). '
             "Project metadata fields are name, description, license and "
             "implementation_languages. In a set of changes, null removes a field.\n\n"
-            "update_draft stores one draft per project on this machine. validate_draft and "
+            "update_draft manages one local draft file per project on the machine running "
+            "this MCP process, under BESTPRACTICES_DATA_DIR or the platform default data "
+            "directory. This is local filesystem storage, not a remote storage service, and "
+            "draft storage does not upload answers to BadgeApp. validate_draft and "
             "prepare_update_url read it when draft is omitted. Pass draft only to use a document "
             "you hold yourself; it is never merged with or written to the stored draft. A "
+            "supplied draft can be validated with section alone, without registration or "
+            "project_id; the result has no project association. Stored draft operations and "
+            "proposal URLs require the selected project's real project_id. A "
             ".bestpractices.json committed to a project's repository uses this format, but this "
             "server does not read or send it; read the guide://repository-file resource before "
             "advising on it.\n\n"

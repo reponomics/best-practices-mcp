@@ -1,6 +1,6 @@
 # Contracts
 
-This document is the reference for the tools, the resources, the errors and the limits. The server publishes a JSON Schema for the input and the output of every tool in its tool list. Those schemas are authoritative, and `tests/fixtures/contracts/schemas.json` holds a copy that the tests compare. This document summarizes them for a reader.
+The server publishes authoritative input and output JSON Schemas in `tools/list`, tested against `tests/fixtures/contracts/schemas.json`. This reference summarizes their conventions, fields and limits.
 
 ## Common conventions
 
@@ -22,7 +22,7 @@ This document is the reference for the tools, the resources, the errors and the 
 | `identity` | `association` (`storage_key`, `document_provenance` or `explicit_target`), `id_check` (`matched` or `absent`), `repo_check` (`matched`, `absent` or `not_checked`) |
 | `draft_source` | `kind` (`explicit` or `stored`), `location` |
 
-`identity` says how a draft was tied to the project of the call. It records an association and is not an authentication.
+For validation without a project ID, the result has `project_id: null`, `association: "unassociated"`, and `repo_check: "not_checked"`. `id_check` is `"absent"` without an embedded ID, otherwise `"not_checked"`. An embedded ID must be a positive integer; it does not select a project.
 
 ## Tools
 
@@ -38,18 +38,20 @@ An argument with `?` is optional. Every result also has `schema_version`.
 | `build_draft` | `draft`, `changes?` | `draft`, `issues`, `serialized_size_bytes` |
 | `update_draft` | `project_id`, `changes` | `project_id`, `applied_patch`, `created`, `location`, `issues`, `serialized_size_bytes`, `identity` |
 | `read_draft` | `project_id` | `project_id`, `draft`, `location`, `issues`, `serialized_size_bytes`, `identity` |
-| `validate_draft` | `project_id`, `section`, `draft?` | `project_id`, `section`, `draft_source`, `identity`, `catalog`, `findings`, `checked_criteria`, `skipped_criteria`, `warnings` |
+| `validate_draft` | `section`, `draft?`, `project_id?` (required when `draft` is omitted) | `project_id`, `section`, `draft_source`, `identity`, `catalog`, `findings`, `checked_criteria`, `skipped_criteria`, `warnings` |
 | `prepare_update_url` | `project_id`, `section`, `draft?`, `overrides?` | `project_id`, `section`, `catalog`, `draft_source`, `observation`, `identity`, `warnings`, `outcome`, `no_artifact_reason`, `transfer`, `overrides`, `effective_overrides`, `artifact` |
+
+Stored drafts are [MCP-managed local files](architecture.md#draft-store) selected by project ID. Explicit documents bypass them.
 
 Notes on individual tools:
 
-- **`get_criteria`.** With no arguments it returns the levels. With a level it returns an index: the ID, category and requirement word of each criterion. With `criterion_ids`, or with `detail` set to `full`, it returns the full records. `category`, `criterion_ids` and `detail` each need a level. `category` and `criterion_ids` cannot be combined. Criteria are in the order of BadgeApp's edit form, and `categories` names each category of a level once, where its first criterion appears. This is the order of the pinned upstream revision and can change when the catalog is updated. Criteria named in `criterion_ids` are returned in that order too, not in the order of the request.
+- **`get_criteria`.** No arguments lists levels; a level returns an index of IDs, categories and requirement words. `criterion_ids` or `detail: "full"` returns full records. `category`, `criterion_ids` and `detail` require a level; `category` and `criterion_ids` are mutually exclusive. Results follow the pinned BadgeApp form order, including requests with `criterion_ids`. Categories appear once, at their first criterion.
 - **`find_project`.** `query_kind` is `id`, `url` or `text`. Each candidate has a `project` and a `match_basis`. The tool returns candidates and does not choose one.
 - **`get_project_status`.** Each entry of `levels` has `level`, `percentage`, `achieved_at` and `lost_at`.
 - **`get_project_answers`.** `answers` is in the draft format. `statuses` and `criterion_ids` narrow the result and can be combined. `statuses_not_retrieved` lists criteria whose status the response lacked. `answers` and `statuses_not_retrieved` follow the same edit-form order as `get_criteria`.
 - **`get_project_badge_svg`.** `family` is `best_practices` or `baseline`. `artifact` has `svg`, `media_type`, `suggested_filename` and `encoded_size_bytes`.
 - **Draft tools.** In `changes`, a `null` value removes a field. `issues` lists fields that the server does not recognize or that have a wrong type. `update_draft` sets `created` when it stores the first draft of a project.
-- **`validate_draft`.** A finding has `level`, `criterion_id`, `field`, `code`, `requirement` and `message`. The codes are `invalid_type`, `invalid_status`, `unknown_field`, `na_not_allowed`, `missing_required_justification` and `missing_required_url`. `skipped_criteria` gives the criteria that were not checked and the reason.
+- **`validate_draft`.** Pass an explicit document, including `{}`, and a section to validate without registration or a project ID. Without `draft`, a positive `project_id` selects the stored draft. Omitting both is `invalid_arguments`; `draft: null` remains invalid. An optional `project_id: null` is treated as omitted under the common input convention. When a project ID is supplied, the existing ID consistency check still applies. A finding has `level`, `criterion_id`, `field`, `code`, `requirement` and `message`. The codes are `invalid_type`, `invalid_status`, `unknown_field`, `na_not_allowed`, `missing_required_justification` and `missing_required_url`. `skipped_criteria` gives the criteria that were not checked and the reason.
 - **`prepare_update_url`.** `outcome` is `complete`, `partial`, `no_transferable_changes` or `no_supplied_transferable_answers`. Each row of `transfer` has `field`, `disposition`, `reason`, `override`, `applicable_levels` and `restrictions`. `artifact` has `url` and `encoded_size_bytes`, or is `null` with a `no_artifact_reason`. [Transfer rules](transfer-rules.md) explains the dispositions.
 
 ## Resources

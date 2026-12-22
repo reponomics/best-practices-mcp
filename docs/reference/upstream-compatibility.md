@@ -43,4 +43,4 @@ The server sorts query keys and encodes a space as `%20`. A URL in a search is a
 
 A proposal URL points to `/en/projects/{project_id}/{section}/edit`. The section is one of the six level names, or `choose` when the person selects the section on the site. The public JSON routes have no locale. The edit links use the English path.
 
-[Transfer rules](transfer-rules.md) states which fields a proposal URL carries and how overrides are expressed. BadgeApp decides how to apply a proposal when a person opens the form. The server does not predict that result. The [live browser runbook](../testing/live-browser-qa.md) checks it against the real form.
+See [transfer rules](transfer-rules.md) for encoded fields and overrides, and the [live browser runbook](../testing/live-browser-qa.md) for testing proposals against the form.

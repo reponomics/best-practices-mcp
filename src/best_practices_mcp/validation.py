@@ -10,6 +10,7 @@ from best_practices_mcp.drafts import (
     normalize_draft,
     structural_issues,
 )
+from best_practices_mcp.errors import DomainError
 
 _URL = re.compile(r"https?://[^/. ]+\.[^ ]")
 _CONDITIONAL_CHECKS = ["conditional_requirements"]
@@ -161,11 +162,23 @@ def _check_criterion(
     ), []
 
 
-def validate_draft(project_id: int, section: str, draft: dict[str, Any]) -> dict[str, Any]:
+def _validation_identity(project_id: int | None, draft: dict[str, Any]) -> dict[str, str]:
+    if project_id is not None:
+        return check_identity(project_id, draft)
+    if "id" in draft and (type(draft["id"]) is not int or draft["id"] <= 0):
+        raise DomainError("project_identity_unresolved", "Document ID is not a positive integer.")
+    return {
+        "association": "unassociated",
+        "id_check": "not_checked" if "id" in draft else "absent",
+        "repo_check": "not_checked",
+    }
+
+
+def validate_draft(project_id: int | None, section: str, draft: dict[str, Any]) -> dict[str, Any]:
     """Report level-qualified checks of supplied answers, without completing them."""
     catalog = section_catalog(section)
     document = normalize_draft(draft)
-    identity = check_identity(project_id, document)
+    identity = _validation_identity(project_id, document)
     fields = field_definitions()
     represented = _represented(document, fields)
     selected = catalog["criteria"]
