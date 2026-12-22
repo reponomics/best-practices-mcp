@@ -74,7 +74,7 @@ reason = "Optional release-verification tooling: deps.dev reports UNKNOWN; verif
 
 [[PackageOverrides]]
 name = "docutils"
-version = "0.23"
+version = "0.23.1"
 ecosystem = "PyPI"
 license.ignore = true
 reason = "Approved development-only exception: Twine uses Docutils to render release descriptions; it is not a runtime dependency or bundled with this server. Release COPYING.rst documents public-domain files, BSD-2-Clause/BSD-3-Clause components, and the GPL-3.0-or-later Emacs integration. See https://docutils.sourceforge.io/COPYING.html. Reassess if the version or use changes; vulnerability scanning remains enabled."
