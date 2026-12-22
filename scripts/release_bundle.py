@@ -17,8 +17,6 @@ from release_check import ROOT, git_output, verify_artifacts
 REQUIRED_REPORTS = (
     "runtime-wheel.cdx.json",
     "runtime-sdist.cdx.json",
-    "runtime-wheel.inventory.json",
-    "runtime-sdist.inventory.json",
     "pip-wheel.json",
     "pip-sdist.json",
     "osv-vulnerabilities.sarif",
@@ -71,6 +69,32 @@ def copy_reports(root: Path, reports: Path, evidence: Path, destination: Path) -
         copy_evidence(root / relative, destination / name)
 
 
+def _scanner_version(run: Any) -> str:
+    driver = run
+    for field in ("tool", "driver"):
+        if not isinstance(driver, dict):
+            raise ValueError("Missing scanner identity in SARIF run")
+        driver = driver.get(field)
+    if not isinstance(driver, dict) or driver.get("name") != "osv-scanner":
+        raise ValueError("Expected osv-scanner identity in SARIF run")
+    version = driver.get("version")
+    if not isinstance(version, str) or not version.strip():
+        raise ValueError("Missing scanner version in SARIF run")
+    return version
+
+
+def scanner_identity(path: Path) -> dict[str, str]:
+    """Use the scanner's recorded identity, including any build suffix."""
+    report = json.loads(path.read_text(encoding="utf-8"))
+    runs = report.get("runs") if isinstance(report, dict) else None
+    if not isinstance(runs, list) or not runs:
+        raise ValueError("Expected scanner runs in SARIF report")
+    versions = {_scanner_version(run) for run in runs}
+    if len(versions) != 1:
+        raise ValueError("Conflicting scanner versions in SARIF report")
+    return {"name": "osv-scanner", "version": versions.pop()}
+
+
 def write_manifest(output: Path, metadata: dict[str, Any]) -> None:
     files = sorted(path for path in output.rglob("*") if path.is_file())
     identities = {path.relative_to(output).as_posix(): file_identity(path) for path in files}
@@ -114,10 +138,7 @@ def assemble(
             "commit": sha,
             "version": report["version"],
             "created_at": datetime.now(UTC).isoformat(),
-            "scanner": {
-                "name": "osv-scanner",
-                "version": os.environ.get("RELEASE_OSV_VERSION", "2.7.1"),
-            },
+            "scanner": scanner_identity(output / "reports" / "osv-vulnerabilities.sarif"),
             "runtime_sbom_scope": (
                 "Reference fresh installations; not a universal or bundled dependency set"
             ),

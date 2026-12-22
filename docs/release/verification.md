@@ -123,9 +123,9 @@ The release commit has a verified signature, and the repository accepts only sig
 | `SHA256SUMS` | SHA-256 hashes of the distributions, reports and `release.json`; signed through `provenance.sigstore.json` |
 | `release.json` | The tag, commit and version, plus sizes and hashes of the distributions and reports; signed through `provenance.sigstore.json` |
 | `qualification.json`, `qualification.log` | The result of installing and starting both distributions in fresh environments |
-| `osv-vulnerabilities.sarif`, `osv-licenses.json` | The vulnerability scan and the license check for the release |
+| `osv-vulnerabilities.sarif`, `osv-licenses.json` | The vulnerability scan and license check of the committed `uv.lock` |
 | `osv-scanner.toml` | The scan policy that applied |
-| `runtime-*.cdx.json`, `runtime-*.inventory.json`, `pip-*.json` | The SBOM, the dependency list and the installation record of each reference installation |
+| `runtime-*.cdx.json`, `pip-*.json` | The SBOM and installation record of each reference installation |
 | `tooling.cdx.json`, `uv.lock`, `pyproject.toml` | The inventory of the development tools and the files that define it |
 | `provenance.sigstore.json` | Signed provenance for the distributions, `release.json` and `SHA256SUMS` |
 | `runtime-*.sigstore.json` | Signed SBOM attestations for the distributions |

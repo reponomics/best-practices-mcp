@@ -7,7 +7,7 @@ This document is the maintainer procedure for publishing a release. [Versioning]
 1. Release Please keeps a release pull request open on `main`. The pull request holds the version change and the release notes for the changes since the last release.
 2. A maintainer reviews and merges the release pull request.
 3. Release Please creates a draft GitHub release and the tag `vX.Y.Z` on the merge commit. It then starts the Publish to PyPI workflow at that tag.
-4. The workflow builds, checks and scans a release candidate. It then waits for approval in the `pypi` environment.
+4. The workflow builds and checks a release candidate and scans the committed lockfile. It then waits for approval in the `pypi` environment.
 5. A maintainer approves.
 6. The workflow publishes the distributions to PyPI, attaches the release files to the GitHub release, and publishes the release.
 7. The Verify published release workflow runs the commands of the verification guide against the published release.
@@ -39,7 +39,7 @@ The workflow has four jobs. Each job has only the permissions that it needs.
 | Job | What it does |
 | --- | --- |
 | Preflight | Finds the draft release for the tag and confirms that the draft, the tag and the prerelease flag agree. It does not check out code. |
-| Build | Confirms that the tag, the version and the manifest agree and that the commit is on `main`. It runs the contributor checks, builds one wheel and one source distribution, and installs both in fresh environments. It produces SBOMs, runs the [dependency scans](../maintenance/dependencies.md#scanning) and assembles the candidate with checksums. |
+| Build | Confirms that the tag, the version and the manifest agree and that the commit is on `main`. It runs the contributor checks, builds one wheel and one source distribution, and installs both in fresh environments. It produces SBOMs, scans the [committed lockfile](../maintenance/dependencies.md#scanning) and assembles the candidate with checksums. |
 | Publish | Waits for approval. It downloads the candidate, confirms its commit, tag, files and hashes, and creates signed provenance for the distributions, `release.json` and `SHA256SUMS`, plus SBOM attestations. It publishes the unchanged distributions to PyPI through trusted publishing. It does not check out or run project code. |
 | GitHub release | Confirms the draft and the candidate again, verifies the manifest and distribution attestations, attaches the files and publishes the release. |
 

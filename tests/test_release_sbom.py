@@ -61,7 +61,7 @@ def test_invalid_installation_identity_fails(change):
     else:
         report["version"] = "2"
     with pytest.raises(ValueError):
-        sbom.installation_packages(report)
+        sbom.validate_installation(report)
 
 
 def document():
@@ -92,9 +92,7 @@ def test_sbom_records_candidate_hash_reference_scope_and_platform(tmp_path):
 
 
 @pytest.mark.parametrize("path_type", [Path, PurePosixPath, PureWindowsPath])
-def test_report_generation_uses_isolated_tool_and_scans_only_runtime_dependencies(
-    tmp_path, path_type
-):
+def test_report_generation_uses_isolated_tool_and_retains_reference_evidence(tmp_path, path_type):
     artifact = tmp_path / "candidate.whl"
     artifact.write_bytes(b"candidate")
     installation_path = tmp_path / "installation.json"
@@ -132,13 +130,9 @@ def test_report_generation_uses_isolated_tool_and_scans_only_runtime_dependencie
     assert "--validate" in calls[1]
     assert result == {
         "sbom": "runtime-wheel.cdx.json",
-        "inventory": "runtime-wheel.inventory.json",
         "installation": "pip-wheel.json",
     }
-    inventory = json.loads((reports / result["inventory"]).read_text())
-    assert inventory["results"][0]["packages"] == [
-        {"package": {"name": "pydantic", "version": "2.14.3", "ecosystem": "PyPI"}}
-    ]
+    assert {path.name for path in reports.iterdir()} == set(result.values())
     assert "secret" not in (reports / result["installation"]).read_text()
 
 

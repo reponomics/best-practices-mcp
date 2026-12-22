@@ -362,11 +362,13 @@ def test_scan_failure_blocks_bundle_and_pypi_gets_only_archives():
     publish = step("publish", "Publish unchanged distributions with PyPI attestations")
     assert publish["with"]["packages-dir"] == "bundle/dist/"
     assert publish["with"]["attestations"] is True
-    vulnerability = step("build", "Scan candidate and tooling dependencies for vulnerabilities")
-    licenses = step("build", "Check candidate and tooling licenses")
-    for kind in ("wheel", "sdist"):
-        assert f"runtime-{kind}.inventory.json" in vulnerability["with"]["scan-args"]
-        assert f"runtime-{kind}.inventory.json" in licenses["with"]["scan-args"]
+    vulnerability = step("build", "Scan locked dependencies for vulnerabilities")
+    licenses = step("build", "Check locked dependency licenses")
+    for scan in (vulnerability, licenses):
+        arguments = scan["with"]["scan-args"].splitlines()
+        assert [arg for arg in arguments if arg.startswith("--lockfile=")] == ["--lockfile=uv.lock"]
+        assert "--no-resolve" in arguments
+        assert not scan.get("continue-on-error", False)
 
 
 def test_draft_dispatch_runs_at_tag_and_does_not_publish_from_main():
