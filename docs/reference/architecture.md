@@ -37,13 +37,7 @@ Domain modules take and return plain Python values. `server.py` and `sdk_adapter
 
 MCP-managed drafts are local files at `<data-directory>/projects/<project-id>/.bestpractices.json`. Only `update_draft` creates or writes them; explicit documents bypass these files.
 
-Set `BESTPRACTICES_DATA_DIR` in your host's server configuration to use a different absolute directory (`~` is not expanded):
-
-```json
-"env": {"BESTPRACTICES_DATA_DIR": "/absolute/path/to/drafts"}
-```
-
-Otherwise the defaults are:
+`BESTPRACTICES_DATA_DIR` overrides the platform default and must be an absolute path.
 
 | Platform | Data directory |
 | --- | --- |
@@ -51,6 +45,4 @@ Otherwise the defaults are:
 | Linux | `$XDG_DATA_HOME/bestpractices-mcp` when XDG is absolute; otherwise `~/.local/share/bestpractices-mcp` |
 | Windows | `%LOCALAPPDATA%/bestpractices-mcp` |
 
-Changing the setting does not move existing drafts. Stop server instances before moving the `projects` directory, preserving any drafts already at the destination.
-
-Updates lock the project, check document size, write a temporary file, and atomically replace the draft. The lock covers one process, so separate server processes or external editors can overwrite each other's changes. After an uncertain write result, read the draft before retrying.
+Updates lock the project, check document size, write a temporary file, and atomically replace the draft. The lock covers one process, so separate server processes or external editors can overwrite each other's changes.

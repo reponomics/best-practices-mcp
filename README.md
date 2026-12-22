@@ -49,7 +49,7 @@ Criteria are bundled from a pinned upstream revision; project data is fetched fr
 
 ### Optional draft storage
 
-Your assistant can manage draft files itself or use the MCP's local draft tools. Set `BESTPRACTICES_DATA_DIR` to an absolute directory to choose where MCP-managed files live; otherwise the platform default is used. See [storage locations and setup](https://github.com/reponomics/best-practices-mcp/blob/main/docs/reference/architecture.md#draft-store).
+Your assistant can manage draft files itself or use the MCP's local draft tools. Set `BESTPRACTICES_DATA_DIR` to an absolute directory to choose where MCP-managed files live; otherwise the platform default is used. See [storage locations](https://github.com/reponomics/best-practices-mcp/blob/main/docs/reference/architecture.md#draft-store).
 
 ## More information
 
