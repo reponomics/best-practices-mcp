@@ -2,7 +2,7 @@
 
 [![OpenSSF Best Practices — project 16754](https://www.bestpractices.dev/projects/16754/badge.svg)](https://www.bestpractices.dev/en/projects/16754/passing) [![OpenSSF Baseline — project 16754](https://www.bestpractices.dev/projects/16754/baseline.svg)](https://www.bestpractices.dev/en/projects/16754/baseline-1) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/reponomics/best-practices-mcp/badge)](https://scorecard.dev/viewer/?uri=github.com/reponomics/best-practices-mcp)
 
-An MCP server that integrates with the Open Source Security Foundation's (OpenSSF) Best Practices application (BadgeApp) website and API. Access the descriptions for every criterion, check any project's assessment, and prepare edit proposals that open in the browser with the form pre-filled for you to review and submit.
+An MCP server that integrates with the Open Source Security Foundation's (OpenSSF) Best Practices badge application (BadgeApp) website and API. Access the descriptions for every criterion, check any project's assessment, and prepare edit proposals that open in the browser with the form pre-filled for you to review and submit.
 
 Independent software built by Reponomics (not affiliated with OpenSSF).
 
@@ -46,12 +46,6 @@ Reload the host's MCP connections, then try:
 | `read_draft` / `update_draft` | Read or update a project's local draft file. |
 | `validate_draft` | Check answer formats and required justifications. |
 | `prepare_update_url` | Generate a prefilled assessment link. |
-
-Criteria are bundled from a pinned upstream revision; project data is fetched from [bestpractices.dev](https://www.bestpractices.dev). See [tool contracts](https://github.com/reponomics/best-practices-mcp/blob/main/docs/reference/contracts.md) for arguments and results, or [examples](https://github.com/reponomics/best-practices-mcp/blob/main/docs/reference/tool-scenarios.md) for common workflows.
-
-### Optional draft storage
-
-Your assistant can manage draft files itself or use the MCP's local draft tools. Set `BESTPRACTICES_DATA_DIR` to an absolute directory to choose where MCP-managed files live; otherwise the platform default is used. See [storage locations](https://github.com/reponomics/best-practices-mcp/blob/main/docs/reference/architecture.md#draft-store).
 
 ## Resources
 
