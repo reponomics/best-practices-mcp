@@ -41,7 +41,7 @@ jobs:
       - name: Scan the committed dependency versions for vulnerabilities
         # No package installation or implicit dependency resolution in this scan.
         # A scanner error remains a job failure; it is not treated as an empty result.
-        uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+        uses: google/osv-scanner-action/osv-scanner-action@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
         with:
           scan-args: |-
             --config=osv-scanner.toml
@@ -54,7 +54,7 @@ jobs:
         # Keep the allowlist in sync with Makefile's OSV_LICENSES.
         # SARIF omits license findings, so retain these separately as JSON.
         if: ${{ !cancelled() }}
-        uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+        uses: google/osv-scanner-action/osv-scanner-action@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
         with:
           scan-args: |-
             --config=osv-scanner.toml
@@ -90,7 +90,7 @@ jobs:
           !cancelled() && hashFiles('osv-scanner.sarif') != '' &&
           github.repository == 'reponomics/best-practices-mcp' &&
           (!github.event.repository.private || vars.PRIVATE_CODE_SCANNING_ENABLED == 'true')
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: osv-scanner.sarif
           # Preserve the existing analysis identity so earlier alerts are reconciled.

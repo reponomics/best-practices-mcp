@@ -6,6 +6,21 @@
 
 * Validate an explicit draft and badge section without a project ID or BadgeApp registration. The result reports no project association; embedded provenance never selects storage or a website target. Stored-draft validation and proposal URLs continue to require an explicit project ID, and existing associated validation calls retain their result shape and identity checks.
 
+## [0.8.1](https://github.com/reponomics/best-practices-mcp/compare/v0.8.0...v0.8.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **catalog:** refresh upstream BadgeApp sources ([#51](https://github.com/reponomics/best-practices-mcp/issues/51)) ([3d0459a](https://github.com/reponomics/best-practices-mcp/commit/3d0459afc23b40388f54d5ebfec5e11091d1342e))
+* **deps:** update filelock to 4.3.3 for security fixes ([#44](https://github.com/reponomics/best-practices-mcp/issues/44)) ([9d42ca9](https://github.com/reponomics/best-practices-mcp/commit/9d42ca999802b88427b58febef4b99fb20395471))
+
+
+### Dependencies
+
+* bump cyclonedx-bom from 8.0.1 to 9.0.2 ([#48](https://github.com/reponomics/best-practices-mcp/issues/48)) ([28d7969](https://github.com/reponomics/best-practices-mcp/commit/28d7969c39f682c8c1eddafb514929cb534e7c0a))
+* bump docutils from 0.23 to 0.23.1 in the python-security group across 1 directory ([#52](https://github.com/reponomics/best-practices-mcp/issues/52)) ([7383424](https://github.com/reponomics/best-practices-mcp/commit/738342479b1ec937a81fdcb62d0e697920505381))
+* bump the python-minor-patch group with 9 updates ([#53](https://github.com/reponomics/best-practices-mcp/issues/53)) ([eaba8c1](https://github.com/reponomics/best-practices-mcp/commit/eaba8c1b07d8dd384d964384de0ab4a06f2ab12e))
+
 ## [0.8.0](https://github.com/reponomics/best-practices-mcp/compare/v0.7.0...v0.8.0) (2026-11-29)
 
 

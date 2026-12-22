@@ -16,7 +16,7 @@ You need Python 3.11+, [uv](https://docs.astral.sh/uv/getting-started/installati
   "mcpServers": {
     "bestpractices": {
       "command": "uvx",
-      "args": ["--from", "best-practices-mcp==0.8.0", "bestpractices-mcp"]
+      "args": ["--from", "best-practices-mcp==0.8.1", "bestpractices-mcp"]
     }
   }
 }

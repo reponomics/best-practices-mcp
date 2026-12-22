@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "best-practices-mcp"
-version = "0.8.0"
+version = "0.8.1"
 description = "Independent MCP server for interacting with the OpenSSF Best Practices Badge website"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md", "src/best_practices_mcp/data/BADGEAPP-LICENSE.txt"]
 authors = [{ name = "Reponomics" }]
 requires-python = ">=3.11"
-dependencies = ["mcp==2.3.0", "pydantic==2.14.3", "httpx2==2.16.0", "anyio==4.16.0"]
+dependencies = ["mcp==2.4.0", "pydantic==2.14.4", "httpx2==2.18.1", "anyio==4.16.0"]
 
 [project.urls]
 Repository = "https://github.com/reponomics/best-practices-mcp"
@@ -21,15 +21,15 @@ Documentation = "https://github.com/reponomics/best-practices-mcp/blob/main/READ
 [dependency-groups]
 dev = [
     "build==1.6.1",
-    "coverage==7.17.3",
+    "coverage==7.18.0",
     "jsonschema==4.26.0",
-    "mypy==2.4.1",
-    "packaging==26.3",
-    "pip==26.3",
+    "mypy==2.5.0",
+    "packaging==26.4",
+    "pip==26.3.1",
     "pre-commit==4.7.0",
     "PyYAML==6.0.3",
     "pytest==9.2.0",
-    "ruff==0.17.5",
+    "ruff==0.17.8",
     "setuptools==84.2.1",
     "twine==7.0.0",
     "types-jsonschema==4.26.0.20261006",
@@ -40,8 +40,8 @@ dev = [
 fuzz = ["atheris==3.1.0"]
 
 audit-tools = ["uv==0.13.10"]
-release-tools = ["cyclonedx-bom==8.0.1"]
-verification-tools = ["pypi-attestations==0.0.31"]
+release-tools = ["cyclonedx-bom==9.0.2"]
+verification-tools = ["pypi-attestations==0.0.32"]
 
 [tool.uv]
 required-version = ">=0.13.7"
