@@ -1,6 +1,6 @@
 # Tool scenarios
 
-This page is for maintainers. It states what each tool is for by the question it answers, so that a change to a name, argument or result can be checked against the intent. The [contracts](contracts.md) define the payloads exactly; the results below are shortened, use synthetic data, and leave out the fields named under each one.
+Examples use synthetic data and abbreviated results.
 
 ## Which tool answers which question
 

@@ -1,7 +1,5 @@
 # Upstream compatibility
 
-This document says which parts of BadgeApp the server depends on and how the server reads them. [Upstream updates](../maintenance/upstream-updates.md) describes how the pinned copy of the upstream sources is kept current. [Criteria catalog](catalog.md) describes how the catalog is generated from those sources.
-
 ## Sources and authority
 
 The server follows the procedures that BadgeApp documents. The repository keeps a pinned copy of four upstream documents in `vendor/badgeapp/docs/`:

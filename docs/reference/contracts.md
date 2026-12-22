@@ -1,6 +1,6 @@
 # Contracts
 
-The server publishes authoritative input and output JSON Schemas in `tools/list`, tested against `tests/fixtures/contracts/schemas.json`. This reference summarizes their conventions, fields and limits.
+The server publishes input and output JSON Schemas in `tools/list`, tested against `tests/fixtures/contracts/schemas.json`.
 
 ## Common conventions
 

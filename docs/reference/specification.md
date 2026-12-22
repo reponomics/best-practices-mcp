@@ -1,7 +1,5 @@
 # Specification
 
-For exact arguments, results and limits, see [contracts](contracts.md). [Tool scenarios](tool-scenarios.md) provides examples.
-
 ## Tools
 
 | Tool | What it does | Network | Writes |

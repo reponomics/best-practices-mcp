@@ -1,7 +1,5 @@
 # Transfer rules
 
-This document states what a proposal URL contains: which fields go into it, how overrides are expressed, and what the server leaves to BadgeApp. The [specification](specification.md#proposal-urls) gives the overview, and the [contracts](contracts.md#tools) list the result fields.
-
 BadgeApp defines what a proposal does. Its [automation proposals](../../vendor/badgeapp/docs/automation-proposals.md) document gives the URL format, and its [decision matrix](../../vendor/badgeapp/docs/automation-approach.md#the-decision-matrix) gives the rules that the edit form applies.
 
 ## What goes into a URL
