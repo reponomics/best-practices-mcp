@@ -1,6 +1,6 @@
 # Architecture
 
-An MCP host starts the Python server as a local stdio process. The official MCP SDK handles the protocol; the server reads BadgeApp's public API, manages local draft files, and builds proposal URLs. The host opens those URLs for review and saving in BadgeApp.
+An MCP host starts the Python server as a local stdio process. The official MCP SDK handles the protocol; the server reads BadgeApp's public API, manages local draft files, and builds [proposal URLs](../../vendor/badgeapp/docs/automation-proposals.md). The host opens those URLs for review and saving in BadgeApp.
 
 ## Components
 

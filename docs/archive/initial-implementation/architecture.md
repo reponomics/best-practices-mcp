@@ -68,7 +68,7 @@ Badge Buddy code may inform the implementation, but should be adapted with attri
 
 ## Tool contracts
 
-The maintained [design decision on human review and saving](../../reference/design.md#prepare-changes-leave-the-final-save-to-the-human) explains why the bounded tool surface excludes direct authenticated API saves despite upstream documenting REST writes. Draft persistence is local, and generated artifacts prepare a form for human review without submitting it.
+The maintained [design decision on human review and saving](../../reference/architecture.md) explains why the bounded tool surface excludes direct authenticated API saves despite upstream documenting REST writes. Draft persistence is local, and generated artifacts prepare a form for human review without submitting it.
 
 Use typed parameters and explicit result models so the SDK can generate input/output schemas. Return artifacts as structured data and let the host decide how to display or open them. Preserve the SDK-supported text representation where necessary for host compatibility, without manually duplicating wire envelopes. Keep protocol/schema errors distinct from application errors and normal results containing validation findings. [Structured output](https://py.sdk.modelcontextprotocol.io/servers/structured-output/), [MCP tool results](https://modelcontextprotocol.io/specification/2026-07-28/server/tools#tool-result)
 

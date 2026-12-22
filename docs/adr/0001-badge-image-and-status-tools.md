@@ -2,7 +2,7 @@
 
 - **Status:** Accepted for implementation by the user on 2026-11-14; implemented by the two badge tools. Superseded in part on 2026-11-18: `get_project_badge_status` was replaced by `get_project_status`, which reads the full project record, and `get_project_progress` became `get_project_answers`. The SVG decision stands. The text below is the original record; see the [contract](../reference/contracts.md#tools) for the current tools.
 - **Date:** 2026-11-13
-- **Related:** [Roadmap](../planning/api-coverage.md#priority-2-separate-badge-image-and-quick-status-tools), [human-review boundary](../reference/design.md#prepare-changes-leave-the-final-save-to-the-human), [current tool specification](../reference/specification.md).
+- **Related:** [Roadmap](../planning/api-coverage.md#priority-2-separate-badge-image-and-quick-status-tools), [human-review boundary](../reference/architecture.md), [current tool specification](../reference/contracts.md#tools).
 
 ## Context
 

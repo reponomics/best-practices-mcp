@@ -25,9 +25,7 @@ hidden = ["docs/README.md"]
 │   ├── architecture.md  # the primary components and structure of the application
 │   ├── catalog.md  # how the server manages the badge criteria
 │   ├── contracts.md  # interfaces for tools and resources
-│   ├── design.md
 │   ├── schema-compatibility.md  # compatibility with MCP spec
-│   ├── specification.md
 │   ├── tool-scenarios.md  # intended use cases for tools
 │   ├── transfer-rules.md
 │   └── upstream-compatibility.md
