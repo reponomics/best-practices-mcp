@@ -29,8 +29,7 @@ This document says what the project intends to do, and what it does not intend t
 
 ## Not planned
 
-- Signing in to BadgeApp, saving an application, registering a project, or managing accounts. [Design decisions](../reference/design.md) gives the reasons.
-- A tool that judges whether an answer is correct, or that advises how to satisfy a criterion.
+- Signing in to BadgeApp, saving an application, registering a project, or managing accounts.
 - A generic tool that calls any BadgeApp route, or one tool for each upstream endpoint.
 - A hosted or network transport.
 

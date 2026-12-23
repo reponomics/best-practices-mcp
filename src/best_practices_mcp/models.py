@@ -231,7 +231,7 @@ class UpdateDraftInput(ProjectInput):
     changes: Draft = Field(description=CHANGES)
 
 
-class DraftSourceInput(ProjectInput):
+class DraftDocumentInput(Input):
     null_is_invalid: ClassVar[frozenset[str]] = frozenset({"draft"})
 
     section: Section = Field(
@@ -256,6 +256,29 @@ class DraftSourceInput(ProjectInput):
                 "must not be null; omit it to use the stored draft, or pass {} for an empty one"
             )
         return value
+
+
+class DraftSourceInput(DraftDocumentInput, ProjectInput):
+    """Select a registered project's supplied or stored document."""
+
+
+class ValidateDraftInput(DraftDocumentInput):
+    model_config = ConfigDict(
+        json_schema_extra={"anyOf": [{"required": ["draft"]}, {"required": ["project_id"]}]}
+    )
+    project_id: PositiveIntArgument | MISSING = Field(
+        default=MISSING,
+        description=(
+            "BadgeApp project ID. Required to read a stored draft; optional for an explicit "
+            "draft. When supplied, checks the document's ID against it without a website read."
+        ),
+    )
+
+    @model_validator(mode="after")
+    def require_document_or_project(self) -> Self:
+        if self.draft is MISSING and self.project_id is MISSING:
+            raise argument_error("project_id", "is required when draft is omitted")
+        return self
 
 
 class NoOverrides(Model):
@@ -346,6 +369,12 @@ class Identity(Model):
     association: Literal["storage_key", "document_provenance", "explicit_target"]
     id_check: Literal["matched", "absent"]
     repo_check: Literal["matched", "absent", "not_checked"]
+
+
+class UnassociatedIdentity(Model):
+    association: Literal["unassociated"]
+    id_check: Literal["absent", "not_checked"]
+    repo_check: Literal["not_checked"]
 
 
 ErrorCode = Literal[
@@ -583,10 +612,10 @@ class CriterionRef(Model):
 
 
 class ValidateDraftResult(ResultV2):
-    project_id: PositiveInt
+    project_id: PositiveInt | None
     section: Section
     draft_source: DraftSource
-    identity: Identity
+    identity: Identity | UnassociatedIdentity
     catalog: CatalogRef
     findings: list[Finding]
     checked_criteria: list[CriterionRef]

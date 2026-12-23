@@ -1,7 +1,5 @@
 # Criteria catalog
 
-This document describes the criteria catalog that the server packages: where it comes from, what the generator does to the upstream data, and how to regenerate it.
-
 ## What it is
 
 The catalog is two files in `src/best_practices_mcp/data/`:

@@ -2687,13 +2687,19 @@
     "input": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false,
-      "properties": {
-        "project_id": {
-          "description": "BadgeApp project ID, as returned by find_project.",
-          "exclusiveMinimum": 0,
-          "title": "Project Id",
-          "type": "integer"
+      "anyOf": [
+        {
+          "required": [
+            "draft"
+          ]
         },
+        {
+          "required": [
+            "project_id"
+          ]
+        }
+      ],
+      "properties": {
         "section": {
           "description": "Badge level, with the same six values as level in the read tools, or choose_section for human selection in BadgeApp.",
           "enum": [
@@ -2735,13 +2741,18 @@
           "description": "A complete draft to use instead of the stored one. Omit it to use the draft stored by update_draft. A flat JSON object in draft format: \"<criterion_id>_status\" is \"Met\", \"Unmet\", \"N/A\" or \"?\"; \"<criterion_id>_justification\" is text; name, description, license and implementation_languages are project metadata.",
           "title": "Draft",
           "type": "object"
+        },
+        "project_id": {
+          "description": "BadgeApp project ID. Required to read a stored draft; optional for an explicit draft. When supplied, checks the document's ID against it without a website read.",
+          "exclusiveMinimum": 0,
+          "title": "Project Id",
+          "type": "integer"
         }
       },
       "required": [
-        "project_id",
         "section"
       ],
-      "title": "DraftSourceInput",
+      "title": "ValidateDraftInput",
       "type": "object"
     },
     "output": {
@@ -3126,6 +3137,36 @@
           "title": "Skipped",
           "type": "object"
         },
+        "UnassociatedIdentity": {
+          "additionalProperties": false,
+          "properties": {
+            "association": {
+              "const": "unassociated",
+              "title": "Association",
+              "type": "string"
+            },
+            "id_check": {
+              "enum": [
+                "absent",
+                "not_checked"
+              ],
+              "title": "Id Check",
+              "type": "string"
+            },
+            "repo_check": {
+              "const": "not_checked",
+              "title": "Repo Check",
+              "type": "string"
+            }
+          },
+          "required": [
+            "association",
+            "id_check",
+            "repo_check"
+          ],
+          "title": "UnassociatedIdentity",
+          "type": "object"
+        },
         "ValidateDraftResult": {
           "additionalProperties": false,
           "properties": {
@@ -3135,9 +3176,16 @@
               "type": "integer"
             },
             "project_id": {
-              "exclusiveMinimum": 0,
-              "title": "Project Id",
-              "type": "integer"
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Project Id"
             },
             "section": {
               "enum": [
@@ -3156,7 +3204,15 @@
               "$ref": "#/$defs/DraftSource"
             },
             "identity": {
-              "$ref": "#/$defs/Identity"
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Identity"
+                },
+                {
+                  "$ref": "#/$defs/UnassociatedIdentity"
+                }
+              ],
+              "title": "Identity"
             },
             "catalog": {
               "$ref": "#/$defs/CatalogRef"

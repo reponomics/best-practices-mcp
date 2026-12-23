@@ -15,8 +15,8 @@ from best_practices_mcp.criteria import catalog_levels, criterion_definitions, l
 from best_practices_mcp.server import create_server
 
 FIXTURE_SERVER = Path(__file__).parent / "fixtures" / "read_server.py"
-# The levels index, six levels, 39 level and category pairs, and the repository-file guide.
-FIXED_RESOURCES = 47
+# The levels index, six levels, 39 level and category pairs.
+FIXED_RESOURCES = 46
 TEMPLATES = [
     "criteria://{level}/{criterion_id}",
     "project://{project_id}/{level}",
@@ -27,7 +27,7 @@ TEMPLATES = [
 def test_every_level_and_category_is_a_listed_markdown_resource(tmp_path: Path) -> None:
     server = create_server(data_root=tmp_path)
     listed = {resource.uri: resource for resource in asyncio.run(server.list_resources())}
-    expected = {"criteria://levels", "guide://repository-file"}
+    expected = {"criteria://levels"}
     for level in catalog_levels():
         expected.add(f"criteria://{level}")
         for category in level_summary(level)["categories"]:
@@ -42,19 +42,6 @@ def test_every_level_and_category_is_a_listed_markdown_resource(tmp_path: Path) 
     templates = asyncio.run(server.list_resource_templates())
     assert [template.uri_template for template in templates] == TEMPLATES
     assert not list(tmp_path.iterdir())
-
-
-def test_repository_file_guide_states_what_the_server_does_not_do() -> None:
-    guide = resources.repository_file_guide()
-    assert guide.startswith("# The repository `.bestpractices.json` file\n")
-    for statement in (
-        "this server does not read, write or send the repository one",
-        "has to be committed and pushed",
-        "They do not replace an answer that is already saved",
-        "`.project.d/bestpractices.json`",
-        "has not been tested end to end",
-    ):
-        assert statement in guide
 
 
 def test_levels_document_links_every_category_resource() -> None:
@@ -232,8 +219,6 @@ def test_resources_over_stdio_read_catalog_and_project_documents(tmp_path: Path)
         )
         async with asyncio.timeout(15), Client(parameters, read_timeout_seconds=5) as client:
             assert len((await client.list_resources()).resources) == FIXED_RESOURCES
-            guide = await read(client, "guide://repository-file")
-            assert guide == resources.repository_file_guide()
             listed = (await client.list_resource_templates()).resource_templates
             assert [template.uri_template for template in listed] == TEMPLATES
             assert await read(client, "criteria://levels") == resources.levels_document()

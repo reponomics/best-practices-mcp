@@ -1,6 +1,8 @@
 # Contracts
 
-This document is the reference for the tools, the resources, the errors and the limits. The server publishes a JSON Schema for the input and the output of every tool in its tool list. Those schemas are authoritative, and `tests/fixtures/contracts/schemas.json` holds a copy that the tests compare. This document summarizes them for a reader.
+The `bestpractices-mcp` executable serves MCP over stdio. `--help` and `--version` print information and exit.
+
+The server publishes input and output JSON Schemas in `tools/list`, tested against `tests/fixtures/contracts/schemas.json`.
 
 ## Common conventions
 
@@ -22,35 +24,115 @@ This document is the reference for the tools, the resources, the errors and the 
 | `identity` | `association` (`storage_key`, `document_provenance` or `explicit_target`), `id_check` (`matched` or `absent`), `repo_check` (`matched`, `absent` or `not_checked`) |
 | `draft_source` | `kind` (`explicit` or `stored`), `location` |
 
-`identity` says how a draft was tied to the project of the call. It records an association and is not an authentication.
+For validation without a project ID, the result has `project_id: null`, `association: "unassociated"`, and `repo_check: "not_checked"`. `id_check` is `"absent"` without an embedded ID, otherwise `"not_checked"`. An embedded ID must be a positive integer; it does not select a project.
+
+## Drafts
+
+A draft is a flat JSON object:
+
+- `<criterion_id>_status`: `Met`, `Unmet`, `N/A` or `?`.
+- `<criterion_id>_justification`: text.
+- Project metadata: `name`, `description`, `license`, `implementation_languages`.
+- Optional provenance: `id`, `repo_url`.
+
+One draft holds answers across all levels. Stored drafts are [MCP-managed local files](architecture.md#draft-store) selected by project ID; explicit documents bypass them. Unknown fields are retained and reported in `issues`. In `changes`, a `null` value removes a field.
+
+When a call selects a project, any document `id` must match. Proposal generation also checks repository provenance against the public project record. An embedded ID alone does not select a project.
 
 ## Tools
 
-An argument with `?` is optional. Every result also has `schema_version`.
+An argument with `?` is optional. Every result also has `schema_version`. Each project-specific call selects its own project ID.
 
-| Tool | Arguments | Result fields |
-| --- | --- | --- |
-| `get_criteria` | `level?`, `criterion_ids?`, `category?`, `detail?` | `level`, `detail`, `levels`, `criteria`, `catalog` |
-| `find_project` | `query`, `page?` | `query`, `query_kind`, `page`, `candidates`, `next_page`, `pagination_complete`, `observation` |
-| `get_project_status` | `project_id` | `project`, `badge_level`, `levels`, `updated_at`, `observation` |
-| `get_project_answers` | `project_id`, `level`, `criterion_ids?`, `statuses?`, `include_justifications?` | `project`, `level`, `answers`, `statuses_not_retrieved`, `level_criterion_count`, `observation`, `catalog` |
-| `get_project_badge_svg` | `project_id`, `family` | `project_id`, `family`, `image_url`, `project_url`, `markdown`, `artifact`, `observation`, `caveats` |
-| `build_draft` | `draft`, `changes?` | `draft`, `issues`, `serialized_size_bytes` |
-| `update_draft` | `project_id`, `changes` | `project_id`, `applied_patch`, `created`, `location`, `issues`, `serialized_size_bytes`, `identity` |
-| `read_draft` | `project_id` | `project_id`, `draft`, `location`, `issues`, `serialized_size_bytes`, `identity` |
-| `validate_draft` | `project_id`, `section`, `draft?` | `project_id`, `section`, `draft_source`, `identity`, `catalog`, `findings`, `checked_criteria`, `skipped_criteria`, `warnings` |
-| `prepare_update_url` | `project_id`, `section`, `draft?`, `overrides?` | `project_id`, `section`, `catalog`, `draft_source`, `observation`, `identity`, `warnings`, `outcome`, `no_artifact_reason`, `transfer`, `overrides`, `effective_overrides`, `artifact` |
+### `get_criteria`
 
-Notes on individual tools:
+**Arguments:** `level?`, `criterion_ids?`, `category?`, `detail?`.
 
-- **`get_criteria`.** With no arguments it returns the levels. With a level it returns an index: the ID, category and requirement word of each criterion. With `criterion_ids`, or with `detail` set to `full`, it returns the full records. `category`, `criterion_ids` and `detail` each need a level. `category` and `criterion_ids` cannot be combined. Criteria are in the order of BadgeApp's edit form, and `categories` names each category of a level once, where its first criterion appears. This is the order of the pinned upstream revision and can change when the catalog is updated. Criteria named in `criterion_ids` are returned in that order too, not in the order of the request.
-- **`find_project`.** `query_kind` is `id`, `url` or `text`. Each candidate has a `project` and a `match_basis`. The tool returns candidates and does not choose one.
-- **`get_project_status`.** Each entry of `levels` has `level`, `percentage`, `achieved_at` and `lost_at`.
-- **`get_project_answers`.** `answers` is in the draft format. `statuses` and `criterion_ids` narrow the result and can be combined. `statuses_not_retrieved` lists criteria whose status the response lacked. `answers` and `statuses_not_retrieved` follow the same edit-form order as `get_criteria`.
-- **`get_project_badge_svg`.** `family` is `best_practices` or `baseline`. `artifact` has `svg`, `media_type`, `suggested_filename` and `encoded_size_bytes`.
-- **Draft tools.** In `changes`, a `null` value removes a field. `issues` lists fields that the server does not recognize or that have a wrong type. `update_draft` sets `created` when it stores the first draft of a project.
-- **`validate_draft`.** A finding has `level`, `criterion_id`, `field`, `code`, `requirement` and `message`. The codes are `invalid_type`, `invalid_status`, `unknown_field`, `na_not_allowed`, `missing_required_justification` and `missing_required_url`. `skipped_criteria` gives the criteria that were not checked and the reason.
-- **`prepare_update_url`.** `outcome` is `complete`, `partial`, `no_transferable_changes` or `no_supplied_transferable_answers`. Each row of `transfer` has `field`, `disposition`, `reason`, `override`, `applicable_levels` and `restrictions`. `artifact` has `url` and `encoded_size_bytes`, or is `null` with a `no_artifact_reason`. [Transfer rules](transfer-rules.md) explains the dispositions.
+**Result fields:** `level`, `detail`, `levels`, `criteria`, `catalog`.
+
+No arguments lists the six badge levels; a level returns an index of IDs, categories and requirement words. `criterion_ids` or `detail: "full"` returns full records. `category`, `criterion_ids` and `detail` require a level; `category` and `criterion_ids` are mutually exclusive. Results follow the pinned BadgeApp form order, including requests with `criterion_ids`. Categories appear once, at their first criterion. Criteria text is English.
+
+### `find_project`
+
+**Arguments:** `query`, `page?`.
+
+**Result fields:** `query`, `query_kind`, `page`, `candidates`, `next_page`, `pagination_complete`, `observation`.
+
+Searches by project ID, repository/homepage URL, or text. `query_kind` is `id`, `url` or `text`. Each candidate has a `project` and a `match_basis`. The tool returns candidates and does not choose one.
+
+### `get_project_status`
+
+**Arguments:** `project_id`.
+
+**Result fields:** `project`, `badge_level`, `levels`, `updated_at`, `observation`.
+
+Returns badge level, percentages, achievement dates and last update. Each entry of `levels` has `level`, `percentage`, `achieved_at` and `lost_at`.
+
+### `get_project_answers`
+
+**Arguments:** `project_id`, `level`, `criterion_ids?`, `statuses?`, `include_justifications?`.
+
+**Result fields:** `project`, `level`, `answers`, `statuses_not_retrieved`, `level_criterion_count`, `observation`, `catalog`.
+
+Returns saved statuses and justifications for a level. `answers` is in the draft format. `statuses` and `criterion_ids` narrow the result and can be combined. `statuses_not_retrieved` lists criteria whose status the response lacked. `answers` and `statuses_not_retrieved` follow the same edit-form order as `get_criteria`.
+
+### `get_project_badge_svg`
+
+**Arguments:** `project_id`, `family`.
+
+**Result fields:** `project_id`, `family`, `image_url`, `project_url`, `markdown`, `artifact`, `observation`, `caveats`.
+
+Returns a badge image and README snippet. `family` is `best_practices` or `baseline`. `artifact` has `svg`, `media_type`, `suggested_filename` and `encoded_size_bytes`.
+
+### `build_draft`
+
+**Arguments:** `draft`, `changes?`.
+
+**Result fields:** `draft`, `issues`, `serialized_size_bytes`.
+
+Applies changes to a caller-supplied document. Omit `changes` to inspect the document without modifying it.
+
+### `update_draft`
+
+**Arguments:** `project_id`, `changes`.
+
+**Result fields:** `project_id`, `applied_patch`, `created`, `location`, `issues`, `serialized_size_bytes`, `identity`.
+
+Applies changes to a project's local draft. `created` is true when the first draft is stored.
+
+### `read_draft`
+
+**Arguments:** `project_id`.
+
+**Result fields:** `project_id`, `draft`, `location`, `issues`, `serialized_size_bytes`, `identity`.
+
+Returns a project's local draft.
+
+### `validate_draft`
+
+**Arguments:** `section`, `draft?`, `project_id?` (required when `draft` is omitted).
+
+**Result fields:** `project_id`, `section`, `draft_source`, `identity`, `catalog`, `findings`, `checked_criteria`, `skipped_criteria`, `warnings`.
+
+Pass an explicit document, including `{}`, and a section to validate without registration or a project ID. Without `draft`, a positive `project_id` selects the stored draft. Omitting both is `invalid_arguments`; `draft: null` remains invalid. An optional `project_id: null` is treated as omitted under the common input convention. When a project ID is supplied, the existing ID consistency check still applies. A finding has `level`, `criterion_id`, `field`, `code`, `requirement` and `message`. The codes are `invalid_type`, `invalid_status`, `unknown_field`, `na_not_allowed`, `missing_required_justification` and `missing_required_url`. `skipped_criteria` gives the criteria that were not checked and the reason.
+
+For each answered criterion, validation checks:
+
+- Status is `Met`, `Unmet`, `N/A` or `?`.
+- The criterion permits `N/A` when used.
+- Required justification has at least five characters and does not begin with `// `.
+- Required URLs use `http` or `https`; the URL is not fetched.
+
+### `prepare_update_url`
+
+**Arguments:** `project_id`, `section`, `draft?`, `overrides?`.
+
+**Result fields:** `project_id`, `section`, `catalog`, `draft_source`, `observation`, `identity`, `warnings`, `outcome`, `no_artifact_reason`, `transfer`, `overrides`, `effective_overrides`, `artifact`.
+
+Builds an English BadgeApp edit URL after verifying the target with a public project read. It encodes every valid supplied field for the selected section. Use a badge level or `choose_section` to select the level in BadgeApp.
+
+BadgeApp normally applies proposals to unanswered fields. `overrides` requests replacement of all or named fields. A proposed `?` cannot reset a saved answer and produces a warning.
+
+`outcome` is `complete`, `partial`, `no_transferable_changes` or `no_supplied_transferable_answers`. Each row of `transfer` has `field`, `disposition`, `reason`, `override`, `applicable_levels` and `restrictions`. `artifact` has `url` and `encoded_size_bytes`, or is `null` with a `no_artifact_reason`. [Transfer rules](transfer-rules.md) explains the dispositions.
 
 ## Resources
 
@@ -64,13 +146,12 @@ Every resource is a Markdown document with the media type `text/markdown`. The r
 | `criteria://{level}/{criterion_id}` | One criterion in full | No. It is a template. |
 | `project://{project_id}/{level}` | Each criterion of a level beside the status and justification that the project has saved | It is a template. It is also listed for a project that has a stored draft. |
 | `project://{project_id}/{level}/{category}` | The same for one category | No. It is a template. |
-| `guide://repository-file` | How BadgeApp uses a `.bestpractices.json` file in a repository | Yes |
 
 - `{level}` is one of the six level names.
 - `{category}` is the category name in lower case with each space replaced by a hyphen. "Change Control" becomes `change-control`.
 - A listed resource appears in `resources/list`. A template appears in `resources/templates/list`, and a client reads it by building the URI.
 - When `update_draft` stores the first draft of a project, the server adds that project's level documents to the list and announces that the list changed.
-- A `project://` resource reads the project record from BadgeApp. The criteria resources and the guide use no network.
+- A `project://` resource reads the project record from BadgeApp. The criteria resources use no network.
 - The criteria and project documents present categories and criteria in the order of BadgeApp's edit form.
 - In a document, upstream HTML is converted to Markdown. The tools return the upstream text unchanged.
 

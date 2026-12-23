@@ -1,6 +1,6 @@
 """Required advisory-validation contract.
 
-The contract is the Validation section of docs/reference/specification.md. The human-readable
+The contract is the validate_draft section of docs/reference/contracts.md. The human-readable
 predicate cases exercise the agreed minimum length, exact comment prefix, and URL-pattern rules
 independently of upstream implementation.
 """

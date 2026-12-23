@@ -43,11 +43,10 @@ def public_data(value: Any) -> Any:
     return value
 
 
-def installation_packages(report: dict[str, Any]) -> list[dict[str, Any]]:
-    """The pip install report identifies the resolved runtime dependency closure."""
+def validate_installation(report: dict[str, Any]) -> None:
+    """Require identifiable installed packages before publishing the pip report."""
     if report.get("version") != "1" or not isinstance(report.get("install"), list):
         raise ValueError("Expected a version-one pip installation report")
-    packages = []
     names = set()
     for item in report["install"]:
         metadata = item["metadata"]
@@ -58,10 +57,8 @@ def installation_packages(report: dict[str, Any]) -> list[dict[str, Any]]:
         if canonical in names:
             raise ValueError("Duplicate package in installation report")
         names.add(canonical)
-        packages.append({"name": name, "version": version, "ecosystem": "PyPI"})
     if PROJECT not in names:
         raise ValueError("Installation report does not contain the release candidate")
-    return sorted(packages, key=lambda package: normalized(package["name"]))
 
 
 def sanitized_installation(report: dict[str, Any]) -> dict[str, Any]:
@@ -136,7 +133,7 @@ def generate_reference(
 ) -> dict[str, str]:
     kind = "wheel" if artifact.suffix == ".whl" else "sdist"
     installation = json.loads(installation_path.read_text(encoding="utf-8"))
-    packages = installation_packages(installation)
+    validate_installation(installation)
     output.mkdir(parents=True, exist_ok=True)
     sbom = output / f"runtime-{kind}.cdx.json"
     raw_sbom = installation_path.parent / "reference-sbom.json"
@@ -165,24 +162,9 @@ def generate_reference(
         f"{kind}: validate public SBOM",
         [str(tool_python), str(Path(__file__).resolve()), "--validate", str(sbom)],
     )
-    inventory = output / f"runtime-{kind}.inventory.json"
-    write_json(
-        inventory,
-        {
-            "results": [
-                {
-                    "packages": [
-                        {"package": package}
-                        for package in packages
-                        if normalized(package["name"]) != PROJECT
-                    ]
-                }
-            ]
-        },
-    )
     pip_report = output / f"pip-{kind}.json"
     write_json(pip_report, sanitized_installation(installation))
-    return {"sbom": sbom.name, "inventory": inventory.name, "installation": pip_report.name}
+    return {"sbom": sbom.name, "installation": pip_report.name}
 
 
 def main() -> None:

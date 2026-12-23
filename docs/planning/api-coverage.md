@@ -59,7 +59,7 @@ Start with locale-independent numeric datasets. Localized chart labels, activity
 - **Recent activity:** `/en/feed` could support `list_recent_project_updates(limit)` for discovering newly active projects. The inspected source limits it to 50 recently updated entries; it is not an audit log, a criterion diff, or a reliable “all changes since” cursor. Adoption requires a bounded Atom parser, safe handling of untrusted HTML, explicit feed-window limitations and a decision about whether a one-shot feed read is useful without adding server polling state.
 - **Bulk export and portfolio dashboards:** compose bounded discovery and progress calls in the host first. CSV duplicates available project data; automated all-page downloads, persistent subscriptions and arbitrary batch sizes would add separate resource/lifecycle requirements.
 - **Live criteria and translations:** retain the existing catalog revision/provenance contract. Browser criteria pages are not established as a replacement structured API; localization remains the separate proposal above.
-- **Authentication and mutations:** no login/session tools, user-directory harvesting, project registration, direct saving, deletion, permission management or administrative automation. Preserve the existing [human-review design boundary](../reference/design.md#prepare-changes-leave-the-final-save-to-the-human).
+- **Authentication and mutations:** no login/session tools, user-directory harvesting, project registration, direct saving, deletion, permission management or administrative automation. Preserve the existing [human-review design boundary](../reference/architecture.md).
 
 ## Delivery sequence and shared gates
 

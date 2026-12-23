@@ -15,6 +15,10 @@ spec.loader.exec_module(bundle)
 SHA = "a" * 40
 
 
+def scanner_run(version="7.4.2_GHAction"):
+    return {"tool": {"driver": {"name": "osv-scanner", "version": version}}, "results": []}
+
+
 @pytest.fixture
 def candidate(tmp_path, monkeypatch):
     dist = tmp_path / "dist"
@@ -25,6 +29,9 @@ def candidate(tmp_path, monkeypatch):
     reports.mkdir()
     for name in bundle.REQUIRED_REPORTS:
         (reports / name).write_text("{}")
+    (reports / "osv-vulnerabilities.sarif").write_text(
+        json.dumps({"version": "2.1.0", "runs": [scanner_run()]})
+    )
     for source, _ in bundle.POLICY_INPUTS:
         path = tmp_path / source
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -56,6 +63,7 @@ def test_bundle_records_exact_qualified_bytes(candidate):
     manifest = json.loads((output / "release.json").read_text())
     assert manifest["commit"] == SHA
     assert manifest["tag"] == "v1.0.0"
+    assert manifest["scanner"] == {"name": "osv-scanner", "version": "7.4.2_GHAction"}
     assert manifest["artifacts"]["dist/example.whl"] == bundle.file_identity(
         candidate[1] / "example.whl"
     )
@@ -66,6 +74,42 @@ def test_bundle_records_exact_qualified_bytes(candidate):
         assert bundle.file_identity(paths[name])["sha256"] == digest
         recorded[name] = digest
     assert set(recorded) == {Path(name).name for name in manifest["artifacts"]} | {"release.json"}
+
+
+@pytest.mark.parametrize("version", ["8.1.3", "8.1.3_GHAction"])
+def test_scanner_version_follows_report_despite_stale_environment(candidate, monkeypatch, version):
+    monkeypatch.setenv("RELEASE_OSV_VERSION", "1.0.0")
+    (candidate[3] / "osv-vulnerabilities.sarif").write_text(
+        json.dumps({"version": "2.1.0", "runs": [scanner_run(version), scanner_run(version)]})
+    )
+    bundle.assemble(*candidate, tag="v1.0.0", sha=SHA)
+    manifest = json.loads((candidate[-1] / "release.json").read_text())
+    assert manifest["scanner"] == {"name": "osv-scanner", "version": version}
+
+
+@pytest.mark.parametrize(
+    "report",
+    [
+        [],
+        {},
+        {"runs": []},
+        {"runs": {}},
+        {"runs": [None]},
+        {"runs": [{}]},
+        {"runs": [{"tool": None}]},
+        {"runs": [{"tool": {"driver": []}}]},
+        {"runs": [{"tool": {"driver": {"name": "another-scanner", "version": "1.0"}}}]},
+        {"runs": [{"tool": {"driver": {"name": "osv-scanner"}}}]},
+        *({"runs": [scanner_run(value)]} for value in [None, 123, "", "   "]),
+        {"runs": [scanner_run("1.0.0"), scanner_run("2.0.0")]},
+    ],
+)
+def test_invalid_scanner_identity_prevents_complete_bundle(candidate, report):
+    (candidate[3] / "osv-vulnerabilities.sarif").write_text(json.dumps(report))
+    with pytest.raises(ValueError, match="scanner"):
+        bundle.assemble(*candidate, tag="v1.0.0", sha=SHA)
+    assert not (candidate[-1] / "release.json").exists()
+    assert not (candidate[-1] / "SHA256SUMS").exists()
 
 
 def test_changed_candidate_cannot_reuse_qualification(candidate):

@@ -17,7 +17,7 @@ The workflow files are in `.github/workflows/`. Each file is the source of truth
 | Scorecard supply-chain review | Pushes to `main`, weekly, and when a branch rule changes | Publishes OpenSSF Scorecard results for the repository. |
 | Upstream criteria update | Weekly, and when its pull request closes | Opens a pull request when the BadgeApp sources change, and deletes the branch after a merge. See [upstream updates](upstream-updates.md). |
 | Release Please | Pushes to `main` | Maintains the release pull request and starts the publication of a release. See [releasing](../release/releasing.md). |
-| Publish to PyPI | When Release Please starts it | Builds, checks and scans a release candidate, then publishes it after a maintainer approves. |
+| Publish to PyPI | When Release Please starts it | Builds and checks a release candidate, scans the committed lockfile, then publishes after a maintainer approves. |
 | Verify published release | After a publication | Runs the commands in the [verification guide](../release/verification.md) against the published release. |
 
 Every workflow except Coverage upload and PR Requirements can also be started manually.

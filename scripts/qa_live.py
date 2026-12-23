@@ -358,7 +358,7 @@ async def check_resources(
     client, level, project_id = run.client, run.level, run.project_id
     summary = (await run.call("get_criteria", {}))["levels"]
     levels = {entry["level"] for entry in summary}
-    fixed = {"criteria://levels", "guide://repository-file"}
+    fixed = {"criteria://levels"}
     fixed |= {f"criteria://{name}" for name in levels}
     fixed |= {
         f"criteria://{entry['level']}/{category_slug(category)}"
@@ -367,7 +367,7 @@ async def check_resources(
     }
     listed = {str(resource.uri) for resource in (await client.list_resources()).resources}
     run.check(
-        "resources/list holds the criteria documents and the guide, and no project yet",
+        "resources/list holds the criteria documents and no project yet",
         listed == fixed,
         f"{len(listed)} listed, {len(fixed)} expected",
     )
@@ -393,8 +393,6 @@ async def check_resources(
         f"criteria://{level}" in overview
         and all(sample["criterion_id"] in document for document in documents),
     )
-    guide = await run.read("guide://repository-file")
-    run.check("the repository-file guide is readable", ".bestpractices.json" in guide)
 
     def heading(criterion: dict[str, Any]) -> str:
         status = answers.get(criterion["status_field"])

@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+### Breaking changes
+
+* Remove the `guide://repository-file` resource and repository-import instructions. Local drafts and caller-supplied JSON continue to work with validation and proposal URLs.
+
+### Features
+
+* Validate an explicit draft and badge section without a project ID or BadgeApp registration. The result reports no project association; embedded provenance never selects storage or a website target. Stored-draft validation and proposal URLs continue to require an explicit project ID, and existing associated validation calls retain their result shape and identity checks.
+
+### Release maintenance
+
+* Record the OSV scanner version from its scan report instead of a separately maintained version string.
+* Scan the committed lockfile before publication. Retain fresh-install checks and reference SBOMs, and remove the separate runtime scan inventories.
+
 ## [0.8.1](https://github.com/reponomics/best-practices-mcp/compare/v0.8.0...v0.8.1) (2026-12-22)
 
 

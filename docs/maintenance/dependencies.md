@@ -26,7 +26,7 @@ Update the CI uv pin like any other dependency. The SHA-pinned `setup-uv` action
 
 ## Scanning
 
-The [OSV workflow](../../.github/workflows/osv-scanner.yml) checks the committed lockfile for vulnerabilities and allowed licenses on PRs, pushes to `main`, and weekly. A finding or scanner error fails the check. The [release workflow](../../.github/workflows/release.yml) repeats the scans and also scans fresh wheel and source-distribution installations before publication. [SECURITY.md](../../SECURITY.md#dependency-and-code-scanning-findings) covers remediation and suppressions.
+The [OSV workflow](../../.github/workflows/osv-scanner.yml) checks the committed lockfile for vulnerabilities and allowed licenses on PRs, pushes to `main`, and weekly. A finding or scanner error fails the check. The [release workflow](../../.github/workflows/release.yml) repeats these lockfile scans before publication. [SECURITY.md](../../SECURITY.md#dependency-and-code-scanning-findings) covers remediation and suppressions.
 
 Local scanning is optional: install the workflow's OSV-Scanner version and run `make -k scan-vulnerabilities scan-licenses`.
 

@@ -12,7 +12,7 @@ A pull request cannot merge while a test fails or while coverage is below the fl
 
 Expected values come from three sources: the upstream procedures that BadgeApp documents, the pinned criteria and locale files, and the [contracts](../reference/contracts.md) of this server. The retained upstream documents are in `vendor/badgeapp/docs/`.
 
-The tests do not run BadgeApp code. They do not simulate what BadgeApp does when a person saves a form. [Design decisions](../reference/design.md#follow-documented-procedures-not-internal-save-behavior) explains this boundary.
+The tests do not run BadgeApp code. They do not simulate what BadgeApp does when a person saves a form.
 
 ## Kinds of test
 

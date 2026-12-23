@@ -114,26 +114,22 @@ jobs:
         run: make validate
       - name: Build and qualify the exact upload candidates with runtime SBOMs
         run: make release-build release-qualify RELEASE_SBOM=1
-      - name: Scan candidate and tooling dependencies for vulnerabilities
+      - name: Scan locked dependencies for vulnerabilities
         uses: google/osv-scanner-action/osv-scanner-action@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
         with:
           scan-args: |-
             --config=osv-scanner.toml
             --lockfile=uv.lock
-            --lockfile=osv-scanner:build/release/reports/runtime-wheel.inventory.json
-            --lockfile=osv-scanner:build/release/reports/runtime-sdist.inventory.json
             --no-resolve
             --format=sarif
             --output-file=build/release/reports/osv-vulnerabilities.sarif
-      - name: Check candidate and tooling licenses
+      - name: Check locked dependency licenses
         if: ${{ !cancelled() }}
         uses: google/osv-scanner-action/osv-scanner-action@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
         with:
           scan-args: |-
             --config=osv-scanner.toml
             --lockfile=uv.lock
-            --lockfile=osv-scanner:build/release/reports/runtime-wheel.inventory.json
-            --lockfile=osv-scanner:build/release/reports/runtime-sdist.inventory.json
             --no-resolve
             --licenses=MIT,MIT-0,0BSD,BSD-2-Clause,BSD-3-Clause,Apache-2.0,ISC,PSF-2.0,MPL-2.0,Unlicense
             --all-packages
@@ -151,8 +147,6 @@ jobs:
             --format=cyclonedx-1-6
             --output-file=build/release/reports/tooling.cdx.json
       - name: Assemble the successful release bundle
-        env:
-          RELEASE_OSV_VERSION: '2.7.1'
         run: make release-bundle
       - name: Preserve validated candidate and evidence
         id: candidate

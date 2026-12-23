@@ -50,8 +50,6 @@ An MCP host, such as a coding assistant, starts the server as a local process an
 - **Private proposal URLs.** A proposal URL carries the answers in its query string. The browser history, the site and any proxy on the path can see them. Do not put a secret in an answer.
 - **Encrypted drafts.** Drafts are plain JSON files. Another process that runs as the same user, or an administrator, can read and change them. On Windows the server sets no permissions of its own. The default data directory is inside the user's profile, which Windows restricts to that user.
 - **Proxy support.** The server connects to BadgeApp directly and ignores proxy settings in the environment. It has no setting for a proxy, so its network tools do not work where outbound HTTPS is allowed only through a proxy.
-- **A judgment of the answers.** The server checks the form of an answer. It does not check that an answer is true.
-- **A guarantee about BadgeApp.** The server reports what the site returns over a verified TLS connection. It cannot confirm that the site's data is correct, and it does not work when the site is unavailable.
 - **Isolation.** The server is not a sandbox. It relies on the operating system to separate it from other users.
 
 ## Supported versions
