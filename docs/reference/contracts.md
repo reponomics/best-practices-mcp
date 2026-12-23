@@ -120,7 +120,7 @@ For each answered criterion, validation checks:
 - Status is `Met`, `Unmet`, `N/A` or `?`.
 - The criterion permits `N/A` when used.
 - Required justification is a string of at least five characters.
-- A required URL occurs in the justification and matches the case-sensitive pattern `https?://[^/. ]+\.[^ ]`.
+- A required URL occurs in the justification and matches BadgeApp's case-sensitive URL-presence pattern `https?://[^/. ]+\.[^ ]`.
 
 Both justification checks reject text beginning with `// ` (two slashes and a space) and use the supplied text without trimming whitespace.
 

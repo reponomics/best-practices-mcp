@@ -93,7 +93,8 @@ DOCUMENT_TOOLS = {
         "is required to read the stored draft. A supplied project_id checks document ID "
         "consistency. Only supplied answers are checked. Required justification: string, "
         "at least five characters. Required URL: case-sensitive match anywhere in the "
-        r"justification for https?://[^/. ]+\.[^ ]. Both checks reject the prefix '// ' "
+        "justification for BadgeApp's URL-presence pattern "
+        r"https?://[^/. ]+\.[^ ]. Both checks reject the prefix '// ' "
         "and use untrimmed text."
     ),
     "prepare_update_url": (
