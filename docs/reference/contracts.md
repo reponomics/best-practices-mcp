@@ -119,8 +119,10 @@ For each answered criterion, validation checks:
 
 - Status is `Met`, `Unmet`, `N/A` or `?`.
 - The criterion permits `N/A` when used.
-- Required justification has at least five characters and does not begin with `// `.
-- Required URLs use `http` or `https`; the URL is not fetched.
+- Required justification is a string of at least five characters.
+- A required URL occurs in the justification and matches the case-sensitive pattern `https?://[^/. ]+\.[^ ]`.
+
+Both justification checks reject text beginning with `// ` (two slashes and a space) and use the supplied text without trimming whitespace.
 
 ### `prepare_update_url`
 
