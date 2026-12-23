@@ -22,7 +22,7 @@ Add this server to your host's configuration:
   "mcpServers": {
     "bestpractices": {
       "command": "uvx",
-      "args": ["--from", "best-practices-mcp==0.8.1", "bestpractices-mcp"]
+      "args": ["--from", "best-practices-mcp==0.9.0", "bestpractices-mcp"]
     }
   }
 }
