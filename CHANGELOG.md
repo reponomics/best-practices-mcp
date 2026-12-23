@@ -15,6 +15,13 @@
 * Record the OSV scanner version from its scan report instead of a separately maintained version string.
 * Scan the committed lockfile before publication. Retain fresh-install checks and reference SBOMs, and remove the separate runtime scan inventories.
 
+## [0.9.0](https://github.com/reponomics/best-practices-mcp/compare/v0.8.1...v0.9.0) (2026-12-23)
+
+
+### Features
+
+* validate drafts before registration and simplify release checks ([#56](https://github.com/reponomics/best-practices-mcp/issues/56)) ([ef19b14](https://github.com/reponomics/best-practices-mcp/commit/ef19b14fd240c2e01368333ff4f2c6f8f1d5f6f9))
+
 ## [0.8.1](https://github.com/reponomics/best-practices-mcp/compare/v0.8.0...v0.8.1) (2026-12-22)
 
 
