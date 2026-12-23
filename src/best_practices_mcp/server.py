@@ -91,7 +91,11 @@ DOCUMENT_TOOLS = {
         "required justifications or URLs. Offline. Pass an explicit draft and section to "
         "validate without a project ID or registration. When draft is omitted, project_id "
         "is required to read the stored draft. A supplied project_id checks document ID "
-        "consistency. Only answers present in the draft are checked."
+        "consistency. Only supplied answers are checked. Required justification: string, "
+        "at least five characters. Required URL: case-sensitive match anywhere in the "
+        "justification for BadgeApp's URL-presence pattern "
+        r"https?://[^/. ]+\.[^ ]. Both checks reject the prefix '// ' "
+        "and use untrimmed text."
     ),
     "prepare_update_url": (
         "Build a BadgeApp edit-page URL that pre-fills the draft's answers for a person to "
