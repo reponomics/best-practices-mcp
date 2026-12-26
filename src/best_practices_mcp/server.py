@@ -94,7 +94,7 @@ DOCUMENT_TOOLS = {
         "consistency. Only supplied answers are checked. Required justification: string, "
         "at least five characters. Required URL: case-sensitive match anywhere in the "
         "justification for BadgeApp's URL-presence pattern "
-        r"https?://[^/. ]+\.[^ ]. Both checks reject the prefix '// ' "
+        r"`https?://[^/. ]+\.[^ ]`. Both checks reject the prefix '// ' "
         "and use untrimmed text."
     ),
     "prepare_update_url": (

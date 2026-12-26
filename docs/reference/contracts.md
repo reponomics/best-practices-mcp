@@ -122,7 +122,7 @@ For each answered criterion, validation checks:
 - Required justification is a string of at least five characters.
 - A required URL occurs in the justification and matches BadgeApp's case-sensitive URL-presence pattern `https?://[^/. ]+\.[^ ]`.
 
-Both justification checks reject text beginning with `// ` (two slashes and a space) and use the supplied text without trimming whitespace.
+Both justification checks reject text beginning with `// ` (two slashes and a space) and use the supplied text without trimming whitespace. BadgeApp trims proposed justifications when filling the edit form; see [transfer rules](transfer-rules.md#what-goes-into-a-url).
 
 ### `prepare_update_url`
 
