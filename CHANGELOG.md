@@ -15,6 +15,18 @@
 * Record the OSV scanner version from its scan report instead of a separately maintained version string.
 * Scan the committed lockfile before publication. Retain fresh-install checks and reference SBOMs, and remove the separate runtime scan inventories.
 
+## [0.9.1](https://github.com/reponomics/best-practices-mcp/compare/v0.9.0...v0.9.1) (2026-12-27)
+
+
+### Dependencies
+
+* bump types-jsonschema from 4.26.0.20261006 to 4.26.0.20261224 ([#61](https://github.com/reponomics/best-practices-mcp/issues/61)) ([eab67d0](https://github.com/reponomics/best-practices-mcp/commit/eab67d0da29dcde5d39f94f7e706bbd5efad8996))
+
+
+### Documentation
+
+* clarify that patterns used for criteria additional requirements are derived from BadgeApp ([#59](https://github.com/reponomics/best-practices-mcp/issues/59)) ([ac72737](https://github.com/reponomics/best-practices-mcp/commit/ac727370de49ea79802d5e131ac14d4745fa58d0))
+
 ## [0.9.0](https://github.com/reponomics/best-practices-mcp/compare/v0.8.1...v0.9.0) (2026-12-23)
 
 
