@@ -115,7 +115,7 @@ jobs:
       - name: Build and qualify the exact upload candidates with runtime SBOMs
         run: make release-build release-qualify RELEASE_SBOM=1
       - name: Scan locked dependencies for vulnerabilities
-        uses: google/osv-scanner-action/osv-scanner-action@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
+        uses: google/osv-scanner-action/osv-scanner-action@b063649de1d90608953d3544d68935524358a428 # v2.8.1
         with:
           scan-args: |-
             --config=osv-scanner.toml
@@ -125,7 +125,7 @@ jobs:
             --output-file=build/release/reports/osv-vulnerabilities.sarif
       - name: Check locked dependency licenses
         if: ${{ !cancelled() }}
-        uses: google/osv-scanner-action/osv-scanner-action@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
+        uses: google/osv-scanner-action/osv-scanner-action@b063649de1d90608953d3544d68935524358a428 # v2.8.1
         with:
           scan-args: |-
             --config=osv-scanner.toml
@@ -137,7 +137,7 @@ jobs:
             --output-file=build/release/reports/osv-licenses.json
       - name: Export the separate development tooling inventory
         if: ${{ !cancelled() }}
-        uses: google/osv-scanner-action/osv-scanner-action@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
+        uses: google/osv-scanner-action/osv-scanner-action@b063649de1d90608953d3544d68935524358a428 # v2.8.1
         with:
           scan-args: |-
             --config=osv-scanner.toml
