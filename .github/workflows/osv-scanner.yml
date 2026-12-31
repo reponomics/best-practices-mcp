@@ -41,7 +41,7 @@ jobs:
       - name: Scan the committed dependency versions for vulnerabilities
         # No package installation or implicit dependency resolution in this scan.
         # A scanner error remains a job failure; it is not treated as an empty result.
-        uses: google/osv-scanner-action/osv-scanner-action@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
+        uses: google/osv-scanner-action/osv-scanner-action@b063649de1d90608953d3544d68935524358a428 # v2.8.1
         with:
           scan-args: |-
             --config=osv-scanner.toml
@@ -54,7 +54,7 @@ jobs:
         # Keep the allowlist in sync with Makefile's OSV_LICENSES.
         # SARIF omits license findings, so retain these separately as JSON.
         if: ${{ !cancelled() }}
-        uses: google/osv-scanner-action/osv-scanner-action@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
+        uses: google/osv-scanner-action/osv-scanner-action@b063649de1d90608953d3544d68935524358a428 # v2.8.1
         with:
           scan-args: |-
             --config=osv-scanner.toml
